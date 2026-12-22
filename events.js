@@ -11,12 +11,25 @@ const bodyClass=c=>({start(){document.documentElement.classList.add(c)},stop(){d
 /* shared helpers for timer-based effects */
 function timed(fn,ms){let t=null;return {start(){fn();t=setInterval(fn,ms)},stop(){clearInterval(t)}}}
 /* ---- cat memes ---- */
-const TOPS=['I CAN HAS','NO MORE','BONK','ME WHEN','HUMAN','ERROR 404','PURRFECT','BREAKING NEWS','WHEN THE','NOT THE'];
-const BOTS=['PACKS?','MYTHIC PULL','DIVINE CARD','NAP TIME','FEED ME','DOG NOT FOUND','TAX EVASION','STILL HUNGRY','MEOW MEOW MEOW','CARDS ARE LIFE','SELL ME THE VAULT','I AM LEGENDARY'];
+const MEMES=[
+  ['WHEN THE ADMIN SAYS','FREE PACKS FOR EVERYONE'],
+  ['ME OPENING ONE PACK','EXPECTING A MYTHIC'],
+  ['MY LAST TWO BRAIN CELLS','FIGHTING OVER ONE CARD'],
+  ['I HEARD THERE WAS','A DOUBLE COIN EVENT'],
+  ['SLEEP? NEVER HEARD OF IT','THE VAULT IS OPEN'],
+  ['POV: YOU SELL A CARD','AND INSTANTLY REGRET IT'],
+  ['JUST ONE MORE PACK','(37 PACKS LATER)'],
+  ['THE CAT HAS SPOKEN','BUY MORE PACKS']
+];
 const pickOne=a=>a[Math.floor(Math.random()*a.length)];
-function memeEl(){const el=document.createElement('div');el.className='memepop';const h=Math.floor(Math.random()*360);
-  el.style.setProperty('--h',h);el.innerHTML=`<div class="mtop">${pickOne(TOPS)}</div>${ic('cat')}<div class="mbot">${pickOne(BOTS)}</div>`;return el}
-function catCursor(){const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24"><path fill="#ff9f43" stroke="#000" stroke-width="1" d="${IC.cat}"/></svg>`;
+const catPhoto=()=>`https://cataas.com/cat?width=520&height=520&fit=cover&v=${Math.floor(Math.random()*1e9)}`;
+function memeEl(){const el=document.createElement('div');el.className='memepop';
+  const [top,bottom]=pickOne(MEMES);
+  const img=document.createElement('img');img.src=catPhoto();img.alt='A real cat in a Crimson Vault meme';img.loading='eager';
+  img.onerror=()=>{img.remove();el.classList.add('photo-failed')};
+  const a=document.createElement('div'),b=document.createElement('div');a.className='mtop';b.className='mbot';a.textContent=top;b.textContent=bottom;
+  el.append(img,a,b);return el}
+function catCursor(){const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24"><g fill="#ff9f43" stroke="#111" stroke-width="1"><ellipse cx="12" cy="15" rx="5" ry="4"/><circle cx="6" cy="8" r="2.4"/><circle cx="10" cy="5.5" r="2.4"/><circle cx="14" cy="5.5" r="2.4"/><circle cx="18" cy="8" r="2.4"/></g></svg>`;
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}") 18 18, auto`}
 const CATS=(()=>{let tFall=null,tPop=null,raf=0,bounce=[],style=null;
   const frame=()=>{bounce.forEach(b=>{b.x+=b.vx;b.y+=b.vy;const W=innerWidth-b.w,H=innerHeight-b.w;if(b.x<0||b.x>W)b.vx*=-1;if(b.y<0||b.y>H)b.vy*=-1;b.el.style.transform=`translate(${b.x}px,${b.y}px) rotate(${b.x/20}deg)`});raf=requestAnimationFrame(frame)};
@@ -24,7 +37,7 @@ const CATS=(()=>{let tFall=null,tPop=null,raf=0,bounce=[],style=null;
     style=document.createElement('style');style.textContent=`html.ev-cats,html.ev-cats *{cursor:${catCursor()}!important}`;document.head.appendChild(style);document.documentElement.classList.add('ev-cats');
     bounce=Array.from({length:4},()=>{const el=memeEl();el.classList.add('bounce');root.appendChild(el);return {el,w:150,x:rnd(0,innerWidth-150),y:rnd(0,innerHeight-150),vx:rnd(1.4,2.6)*(Math.random()<.5?-1:1),vy:rnd(1.2,2.4)*(Math.random()<.5?-1:1)}});
     frame();
-    tFall=setInterval(()=>{const e=document.createElement('i');e.className='catfall';e.innerHTML=ic('cat');e.style.cssText=`left:${rnd(0,98)}%;--c:hsl(${Math.floor(rnd(0,360))} 75% 62%);--rot:${Math.floor(rnd(-540,540))}deg;--s:${rnd(26,70).toFixed(0)}px;animation-duration:${rnd(4,9).toFixed(1)}s`;
+    tFall=setInterval(()=>{const e=document.createElement('img');e.className='catfall';e.src=catPhoto();e.alt='Falling cat photo';e.style.cssText=`left:${rnd(0,98)}%;--rot:${Math.floor(rnd(-540,540))}deg;--s:${rnd(42,76).toFixed(0)}px;animation-duration:${rnd(4,9).toFixed(1)}s`;
       e.addEventListener('animationend',()=>e.remove());root.appendChild(e)},260);
     tPop=setInterval(()=>{const el=memeEl();el.classList.add('pop');el.style.left=rnd(2,80)+'%';el.style.top=rnd(8,75)+'%';el.style.setProperty('--r',Math.floor(rnd(-16,16))+'deg');el.addEventListener('animationend',()=>el.remove());root.appendChild(el)},1300)},
    stop(){clearInterval(tFall);clearInterval(tPop);cancelAnimationFrame(raf);bounce=[];document.documentElement.classList.remove('ev-cats');if(style)style.remove();document.querySelectorAll('#fx .memepop,#fx .catfall').forEach(e=>e.remove())}}})();
@@ -50,7 +63,7 @@ const SCARE=(()=>{let t=null;const go=()=>{const s=document.createElement('div')
 const DISCO={start(){const d=document.createElement('div');d.className='disco';fxRoot().appendChild(d)},stop(){document.querySelectorAll('#fx .disco').forEach(e=>e.remove())}};
 /* ---- definitions ---- */
 const EVENTS=[
- {id:'cats',n:'Cat meme storm',ic:'cat',d:'Cats rain down, cat memes bounce across the site and your cursor becomes a cat.',fx:CATS},
+ {id:'cats',n:'Cat meme storm',ic:'paw',d:'Real cat photos with meme captions bounce across the site, cat photos rain down and your cursor becomes a paw.',fx:CATS},
  {id:'disco',n:'Disco',ic:'creation',d:'Rotating rainbow spotlights wash over everything.',fx:DISCO},
  {id:'confetti',n:'Confetti party',ic:'gift',d:'Confetti falls over the whole site.',fx:CONF},
  {id:'matrix',n:'Red rain',ic:'console-line',d:'Falling red code in the background.',fx:MATRIX},
