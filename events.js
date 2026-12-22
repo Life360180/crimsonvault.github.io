@@ -35,9 +35,9 @@ const CATS=(()=>{let tFall=null,tPop=null,raf=0,bounce=[],style=null;
   const frame=()=>{bounce.forEach(b=>{b.x+=b.vx;b.y+=b.vy;const W=innerWidth-b.w,H=innerHeight-b.w;if(b.x<0||b.x>W)b.vx*=-1;if(b.y<0||b.y>H)b.vy*=-1;b.el.style.transform=`translate(${b.x}px,${b.y}px) rotate(${b.x/20}deg)`});raf=requestAnimationFrame(frame)};
   return {start(){const root=fxRoot();
     style=document.createElement('style');style.textContent=`html.ev-cats,html.ev-cats *{cursor:${catCursor()}!important}`;document.head.appendChild(style);document.documentElement.classList.add('ev-cats');
-    bounce=Array.from({length:4},()=>{const el=memeEl();el.classList.add('bounce');root.appendChild(el);return {el,w:150,x:rnd(0,innerWidth-150),y:rnd(0,innerHeight-150),vx:rnd(1.4,2.6)*(Math.random()<.5?-1:1),vy:rnd(1.2,2.4)*(Math.random()<.5?-1:1)}});
+    bounce=Array.from({length:4},()=>{const el=memeEl();el.classList.add('bounce');root.appendChild(el);return {el,w:170,x:rnd(0,Math.max(0,innerWidth-170)),y:rnd(0,Math.max(0,innerHeight-170)),vx:rnd(1.4,2.6)*(Math.random()<.5?-1:1),vy:rnd(1.2,2.4)*(Math.random()<.5?-1:1)}});
     frame();
-    tFall=setInterval(()=>{const e=document.createElement('img');e.className='catfall';e.src=catPhoto();e.alt='Falling cat photo';e.style.cssText=`left:${rnd(0,98)}%;--rot:${Math.floor(rnd(-540,540))}deg;--s:${rnd(42,76).toFixed(0)}px;animation-duration:${rnd(4,9).toFixed(1)}s`;
+    tFall=setInterval(()=>{const e=document.createElement('img');e.className='catfall';e.src=catPhoto();e.alt='Falling cat photo';e.onerror=()=>e.remove();e.style.cssText=`left:${rnd(0,98)}%;--rot:${Math.floor(rnd(-540,540))}deg;--s:${rnd(42,76).toFixed(0)}px;animation-duration:${rnd(4,9).toFixed(1)}s`;
       e.addEventListener('animationend',()=>e.remove());root.appendChild(e)},260);
     tPop=setInterval(()=>{const el=memeEl();el.classList.add('pop');el.style.left=rnd(2,80)+'%';el.style.top=rnd(8,75)+'%';el.style.setProperty('--r',Math.floor(rnd(-16,16))+'deg');el.addEventListener('animationend',()=>el.remove());root.appendChild(el)},1300)},
    stop(){clearInterval(tFall);clearInterval(tPop);cancelAnimationFrame(raf);bounce=[];document.documentElement.classList.remove('ev-cats');if(style)style.remove();document.querySelectorAll('#fx .memepop,#fx .catfall').forEach(e=>e.remove())}}})();
