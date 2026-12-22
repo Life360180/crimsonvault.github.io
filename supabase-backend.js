@@ -73,11 +73,19 @@
   window.sbLogin=async(name,pw)=>{
     const {data,error}=await CL.auth.signInWithPassword({email:emailOf(name),password:pw});
     if(error)return 'Wrong username or password.';
-    uid=data.user.id;const {data:p}=await CL.from('profiles').select('name').eq('id',uid).maybeSingle();
-    await enter(p?p.name:name.trim(),!p);return ''};
-  window.sbResume=async()=>{const {data}=await CL.auth.getSession();if(!data||!data.session)return false;
-    uid=data.session.user.id;const {data:p}=await CL.from('profiles').select('name').eq('id',uid).maybeSingle();
-    if(!p){uid=null;return false}await enter(p.name,false);return true};
+    uid=data.user.id;let {data:p,error:pe}=await CL.from('profiles').select('name').eq('id',uid).maybeSingle();
+    if(pe){uid=null;return 'Could not load your profile: '+pe.message}
+    if(!p){const {error:ie}=await CL.from('profiles').insert({id:uid,name:name.trim()});
+      if(ie){uid=null;return 'Could not restore your profile: '+ie.message}p={name:name.trim()}}
+    await enter(p.name,false);return ''};
+  window.sbResume=async()=>{
+    const {data,error}=await CL.auth.getSession();if(error||!data||!data.session)return false;
+    uid=data.session.user.id;let {data:p,error:pe}=await CL.from('profiles').select('name').eq('id',uid).maybeSingle();
+    if(pe){uid=null;return false}
+    if(!p){const fallback=(data.session.user.email||'player@crimsonvault.game').split('@')[0].replace(/_/g,' ');
+      const {error:ie}=await CL.from('profiles').insert({id:uid,name:fallback});
+      if(ie){uid=null;return false}p={name:fallback}}
+    await enter(p.name,false);return true};
   addEventListener('visibilitychange',()=>{if(document.hidden)flush()});addEventListener('pagehide',()=>{flush()});
   /* ---- API object handed to the app as SB ---- */
   const API={
