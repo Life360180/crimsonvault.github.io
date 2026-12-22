@@ -1,56 +1,51 @@
-# Setting up Crimson Vault online with Supabase
+# Crimson Vault — Supabase setup
 
-Time: about 10 minutes. Cost: free (Supabase and Netlify free tiers).
+## Current project
 
-## 1. Create the project
-1. Go to https://supabase.com, sign in, click **New project**.
-2. Pick any name and a database password (save it), choose the closest region, click **Create**. Wait a minute for it to finish.
+Crimson Vault is connected to its Supabase project:
 
-## 2. Turn off email confirmation (important)
-Players sign up with a username, and the site turns it into a fake email (`name@crimsonvault.game`), so no real email is ever sent.
-1. Left menu: **Authentication** -> **Sign In / Providers** (older dashboards: **Providers**) -> **Email**.
-2. Switch **Confirm email** OFF and click **Save**.
+- Project: `Crimson Vault`
+- Project ref: `vdfjlpkfcpaabyqwoxrt`
+- Region: `us-east-1`
+- Website: https://life360180.github.io/crimsonvault.github.io/
+- Browser config: `supabase-config.js`
 
-## 3. Create the tables
-1. Left menu: **SQL Editor** -> **New query**.
-2. Open `schema.sql` from this folder, copy everything, paste it in, click **Run**. It should say "Success".
+The project already has the five required tables (`profiles`, `player_data`, `admins`, `config`, and `inbox`), row-level security policies, the `bump_drop` function, and Realtime enabled for `config` and `inbox`. Do not run `schema.sql` again on this existing project.
 
-## 4. Connect the site
-1. Left menu: **Project Settings** -> **API** (or **Data API / API Keys**).
-2. Copy the **Project URL** and the **anon / public key**.
-3. Open `supabase-config.js` and replace its contents with:
-```js
-window.SUPABASE_CONFIG = {
-  url: "https://YOUR-PROJECT.supabase.co",
-  anonKey: "YOUR-ANON-KEY"
-};
-```
-The anon key is meant to be public. Never put the `service_role` key here.
+## Required one-time Auth setting
 
-## 5. Put the site online
-Easiest: https://app.netlify.com/drop - drag the whole site folder (the one containing `index.html`) onto the page. You get a public link to share.
-(GitHub Pages, Vercel and Cloudflare Pages also work: it is a plain static site.)
+The game uses usernames by mapping them to internal addresses ending in `@crimsonvault.game`; players do not receive real email.
 
-## 6. Make yourself an admin
-1. Open your site and **sign up** with your username and a password (6+ characters).
-2. In Supabase: **SQL Editor** -> new query, replace `yourname` with your username in lowercase (spaces become `_`), and run:
+1. Open the Supabase dashboard for the Crimson Vault project.
+2. Go to **Authentication** → **Sign In / Providers** → **Email** (the menu wording may vary).
+3. Turn **Confirm email** OFF and save.
+
+This is required for username/password signup to return an active session immediately.
+
+## Create the first admin
+
+1. Open the website and create your account with a username and password of at least 6 characters.
+2. In Supabase, open **SQL Editor** and run the following after replacing `yourname` with your username in lowercase (spaces become underscores):
+
 ```sql
-insert into admins (id)
-select id from auth.users where email = 'yourname@crimsonvault.game';
+insert into public.admins (id)
+select id
+from auth.users
+where email = 'yourname@crimsonvault.game';
 ```
-3. Reload the site. The **Admin** tab is now visible to you only, and it opens straight away with no code. Everyone else cannot see or open it.
 
-Non-admins never see the Admin tab, and the database refuses events, custom cards or gifts from anyone not in the `admins` table.
+3. Reload the website. The Admin tab should appear for that account.
 
-## What now works for everyone
-- Accounts and progress saved online, usable from any device.
-- Events (cat memes, disco, quake, Hacker pack in the shop...) start and stop for **every player at the same moment**.
-- Gift actions (free pack, coin shower, Admin card, Hacker pack for everyone) reach every player, including people who were offline (they get it when they next log in).
-- Global leaderboard.
-- Custom cards, custom packs and settings made by admins are shared with everyone.
-- Admin Players tab: give or take coins, packs and cards, or reset a player. To delete an account, use **Authentication -> Users** in Supabase.
+## Configuration safety
 
-## Honest limits
-- The game runs in the browser, so a technical player could edit their own coins or cards through the API. Fine for a friends game; for a competitive public game the rules (opening packs, selling) would need to move into database functions.
-- Admin access is decided by the `admins` table in the database. In local demo mode (no Supabase) there are no accounts to check, so the 0355 code still guards the panel there.
-- Free Supabase projects pause after a week with no activity (one click to resume). Free limits are plenty for a few hundred players.
+- `supabase-config.js` contains the project URL and a publishable browser key. These are designed to be public.
+- Never put a Supabase `service_role` or secret key in website files or GitHub.
+- The database uses row-level security. Admin membership is stored in the protected `admins` table.
+
+## Current deployment
+
+The site is hosted on GitHub Pages. Changes committed to the repository may take a short time to appear on the public site.
+
+## Known limitation
+
+Player inventory and coin totals are saved through the browser client. A determined player could tamper with their own game data. This is suitable for a casual community game, but a competitive economy would need trusted server-side game logic.
