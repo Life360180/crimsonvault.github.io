@@ -93,5 +93,5 @@
     async bumpDrop(k){const {error}=await CL.rpc('bump_drop',{k});if(error)toast('Could not send: '+error.message,'alert-circle-outline')},
     async listProfiles(col){const {data,error}=await CL.from('profiles').select('id,name,val,uniq,opened,best,bid').order(col,{ascending:false}).limit(100);if(error)throw error;return data||[]},
     async sendInbox(userId,msg){const {error}=await CL.from('inbox').insert({user_id:userId,msg});return error?error.message:''}};
-  loadLib().then(()=>{CL=window.supabase.createClient(CFG.url,CFG.anonKey,{auth:{persistSession:true,autoRefreshToken:true}});window.__sbResolve(API)},e=>{window.__sbResolve(null)});
+  loadLib().then(()=>{CL=window.supabase.createClient(CFG.url,CFG.anonKey,{auth:{persistSession:true,autoRefreshToken:true,storage:window.localStorage}});window.__sbResolve(API)},e=>{window.__sbResolve(null)});
 })();
