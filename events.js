@@ -2,7 +2,7 @@
 const EVKEY='crimsonvault.events';
 let EVS={active:{},banner:''},EVRUN={},EVFIRST=true;
 function evLoad(){if(window.SUPABASE_CONFIG){EVS={active:{},banner:''};return}const d=lsGet(EVKEY,null);EVS=d&&d.active?d:{active:{},banner:''}}
-function evSave(){if(SB_ON){if(IS_ADMIN)SB.pushConfig('events',EVS)}else lsSet(EVKEY,EVS)}
+function evSave(){if(SB_ON){if(IS_ADMIN)SB.pushConfig('events',EVS).catch(e=>toast('Event save failed: '+(e.message||e),'alert-circle-outline'));else toast('Only an admin can publish shared events.','alert-circle-outline')}else lsSet(EVKEY,EVS)}
 const evActive=id=>{const e=EVS.active[id];return e!==undefined&&(e===0||e>Date.now())};
 function evMods(){return {price:evActive('sale')?.5:1,sell:evActive('double')?2:1,luck:evActive('lucky')?.25:0}}
 const rnd=(a,b)=>a+Math.random()*(b-a);
