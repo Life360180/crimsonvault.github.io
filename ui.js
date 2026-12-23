@@ -10,9 +10,10 @@ async function boot(){hydrate();showcase();
   if(window.__sbReady){try{SB=await window.__sbReady}catch(e){SB=null}SB_ON=!!SB;if(!SB_ON)toast('Could not reach the online server. Running in local demo mode.','alert-circle-outline')}
   $('#uPass').minLength=SB_ON?6:4;$('#modeNote').textContent=SB_ON?'Your progress is saved online to your account.':'Local demo mode: progress is saved in this browser only.';
   let ok=false;try{ok=await resume()}catch(e){toast('Could not load your account. Check your connection.','alert-circle-outline')}
-  if(ok)showApp();else{$('#auth').hidden=false;$('#app').hidden=true}}
-function showApp(){$('#auth').hidden=true;$('#app').hidden=false;$('#av').textContent=ME.rec.name[0];document.querySelector('#nav [data-v="admin"]').hidden=SB_ON&&!IS_ADMIN;go('packs')}
-function go(v){view=v;const nv={print:'inv',sheet:'inv',forge:'market',ach:'ranks'}[v]||v;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===nv));window.scrollTo(0,0);render()}
+  if(ok){if(!window.CV_BAN_ACTIVE)showApp()}else{$('#auth').hidden=false;$('#app').hidden=true}}
+function showApp(){if(window.CV_BAN_ACTIVE)return;$('#auth').hidden=true;$('#app').hidden=false;$('#av').textContent=ME.rec.name[0];document.querySelector('#nav [data-v="admin"]').hidden=SB_ON&&!IS_ADMIN;go('packs')}
+window.CV_SHOW_APP=showApp;
+function go(v){if(window.CV_BAN_ACTIVE)return;view=v;const nv={print:'inv',sheet:'inv',forge:'market',ach:'ranks'}[v]||v;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===nv));window.scrollTo(0,0);render()}
 function render(){coinBar();if(SB_ON&&view==='admin'&&!IS_ADMIN)view='packs';({packs:vPacks,daily:vRewards,market:vMarket,forge:vForge,ranks:vRanks,ach:vAch,inv:vInv,print:vPrint,sheet:vSheet,admin:vAdmin,community:vCommunity})[view]()}
 /* card tilt and holo glare follow the pointer */
 document.addEventListener('pointermove',e=>{const c=e.target.closest&&e.target.closest('.cards .card, .ashow .card');if(!c)return;
