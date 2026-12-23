@@ -29,7 +29,7 @@ function aCmd(el){
   $('#cf').onsubmit=e=>{e.preventDefault();log(runCommand($('#cin').value));$('#cin').value=''}}
 /* ---- players ---- */
 function aPly(el){
-  if(SB_ON)return aPlyOnline(el);
+  if(SB_ON){if(typeof aPlyOnline==='function')return aPlyOnline(el);el.innerHTML='<p class="err">Ban tools failed to load. Refresh the page.</p>';return;}
   const us=users(),keys=Object.keys(us);
   const packOpts=PK.map(p=>`<option>${p}</option>`).join('');
   el.innerHTML=`<div class="tbw"><table class="pl"><thead><tr><th>Player</th><th>Coins</th><th>Cards</th><th>Unique</th><th>Packs opened</th></tr></thead><tbody>${keys.map(k=>{const d=us[k].data;return `<tr><td>${us[k].name}${k===ME.key?' (you)':''}</td><td>${fmt(d.coins)}</td><td>${fmt(totalCards(d.inv))}</td><td>${fmt(Object.keys(d.inv).length)}</td><td>${fmt(d.opened)}</td></tr>`}).join('')}</tbody></table></div>
