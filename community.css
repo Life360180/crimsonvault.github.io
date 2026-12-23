@@ -75,26 +75,25 @@ header.top>.logo{
 header.top>nav#nav{
   grid-column:2!important;grid-row:1!important;
   position:static!important;inset:auto!important;transform:none!important;
-  display:flex!important;flex-flow:row nowrap!important;
-  align-items:center!important;justify-content:flex-start!important;
-  gap:7px!important;width:100%!important;min-width:0!important;
+  display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;
+  align-items:center!important;justify-content:stretch!important;
+  gap:3px!important;width:100%!important;min-width:0!important;
   height:auto!important;max-height:none!important;
-  overflow-x:auto!important;overflow-y:hidden!important;
-  padding:3px 0!important;margin:0!important;
-  visibility:visible!important;opacity:1!important;
-  pointer-events:auto!important;scrollbar-width:thin!important;
+  overflow:visible!important;padding:2px 0!important;margin:0!important;
+  visibility:visible!important;opacity:1!important;pointer-events:auto!important;
 }
 header.top>nav#nav>button{
-  display:inline-flex!important;flex:0 0 auto!important;
-  flex-direction:row!important;align-items:center!important;
-  justify-content:center!important;gap:2px!important;
-  width:auto!important;min-width:max-content!important;
-  min-height:24px!important;padding:3px 5px!important;
-  font-size:9px!important;
-  white-space:nowrap!important;
+  display:flex!important;flex:initial!important;
+  align-items:center!important;justify-content:center!important;
+  gap:0!important;width:100%!important;min-width:0!important;
+  min-height:26px!important;padding:4px 1px!important;
+  font-size:9px!important;white-space:nowrap!important;
 }
-header.top>nav#nav>button>span{display:inline!important;white-space:nowrap!important;line-height:1!important}
-header.top>nav#nav>button i,header.top>nav#nav>button .i{width:11px!important;height:11px!important;flex:0 0 11px!important}
+header.top>nav#nav>button>span{
+  display:block!important;white-space:nowrap!important;
+  line-height:1!important;font-size:9px!important;
+}
+header.top>nav#nav>button i,header.top>nav#nav>button .i{display:none!important}
 header.top>.logo{font-size:19px!important;gap:7px!important}
 header.top>.logo i,header.top>.logo .i{width:23px!important;height:23px!important;flex:0 0 23px!important}
 header.top>.who .coins{font-size:12px!important;padding:5px 9px!important}
