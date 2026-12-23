@@ -110,9 +110,10 @@
       const {error:scoreError}=await CL.from('profiles').update({val:s.val,uniq:s.uniq,opened:s.opened,best:s.best,bid:s.bid,updated_at:new Date().toISOString()}).eq('id',saveUid);
       if(scoreError)throw scoreError;
     })();
-    try{await saving}catch(e){dirty=true;console.error('Crimson Vault save failed:',e)}
+    let saved=false;
+    try{await saving;saved=true}catch(e){dirty=true;console.error('Crimson Vault save failed:',e)}
     finally{saving=null}
-    if(dirty&&uid===saveUid)return flush();
+    if(saved&&dirty&&uid===saveUid)return flush();
   }
   /* ---- globals used by core.js and ui.js ---- */
   window.sbQueueSave=()=>{dirty=true;clearTimeout(saveT);flush()};
