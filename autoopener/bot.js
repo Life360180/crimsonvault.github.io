@@ -15,6 +15,7 @@ async function connect(name,pw){const {data:auth,error}=await client.auth.signIn
  client.from('config').select('key,value').eq('key','custom').maybeSingle()
  ]);
  if(pe)throw pe;if(de)throw de;if(ce)throw ce;if(!row?.data)throw new Error('Your Crimson Vault save was not found.');
+ if(cfg?.value){CUS.cards=cfg.value.cards||[];CUS.packs=cfg.value.packs||{};CUS.set=Object.assign(CUS.set,cfg.value.set||{});applyCustom()}
  data=row.data;ensure(data);data.packs=data.packs||{};data.inv=data.inv||{};data.printed=data.printed||{};
  ME={key:user.id,rec:{name:profile.name,data}};
  // Process pending admin gifts/updates exactly like the main Crimson Vault client.
@@ -33,7 +34,6 @@ async function connect(name,pw){const {data:auth,error}=await client.auth.signIn
   const {error:saveError}=await client.from('player_data').upsert({id:user.id,data,updated_at:new Date().toISOString()});
   if(saveError)throw new Error('Could not save your updated packs: '+saveError.message);
  }
- if(cfg?.value){CUS.cards=cfg.value.cards||[];CUS.packs=cfg.value.packs||{};CUS.set=Object.assign(CUS.set,cfg.value.set||{});applyCustom()}
  const {data:events}=await client.from('config').select('value').eq('key','events').maybeSingle();
  if(events?.value&&typeof events.value==='object'){window.EVS=events.value}
  $('#accountName').textContent=profile.name;$('#loginPanel').hidden=true;$('#botPanel').hidden=false;refreshPacks();updateStats();
