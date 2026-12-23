@@ -28,3 +28,14 @@
   .community-comment-form{gap:6px}
   .community-comment-form .btn{padding:9px 10px}
 }
+
+.marketplace-hub{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 18px}
+.marketplace-feature{display:flex;align-items:center;gap:10px;min-width:0;padding:13px;border:1px solid var(--line2);border-radius:13px;background:linear-gradient(145deg,#1b0c12,#0d080b)}
+.marketplace-feature.live{border-color:#6c3d32}
+.marketplace-icon{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:10px;background:#35121b;color:#ffc24a}
+.marketplace-feature>div{display:grid;gap:4px;min-width:0}
+.marketplace-feature b{font-size:13px}
+.marketplace-feature small{font-size:11px;line-height:1.4;color:var(--muted)}
+.marketplace-feature em{margin-left:auto;flex:none;font-size:9px;font-style:normal;font-weight:800;letter-spacing:.06em;color:#ffc24a}
+.marketplace-feature:not(.live) em{color:#aaa}
+@media(max-width:760px){.marketplace-hub{grid-template-columns:1fr}.marketplace-feature{padding:11px}}
