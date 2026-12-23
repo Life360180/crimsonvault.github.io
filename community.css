@@ -87,14 +87,14 @@ header.top>nav#nav{
 header.top>nav#nav>button{
   display:inline-flex!important;flex:0 0 auto!important;
   flex-direction:row!important;align-items:center!important;
-  justify-content:center!important;gap:9px!important;
+  justify-content:center!important;gap:11px!important;
   width:auto!important;min-width:max-content!important;
-  min-height:52px!important;padding:13px 17px!important;
-  font-size:15px!important;
+  min-height:64px!important;padding:17px 24px!important;
+  font-size:17px!important;
   white-space:nowrap!important;
 }
 header.top>nav#nav>button>span{display:inline!important;white-space:nowrap!important;line-height:1!important}
-header.top>nav#nav>button i,header.top>nav#nav>button .i{width:21px!important;height:21px!important;flex:0 0 21px!important}
+header.top>nav#nav>button i,header.top>nav#nav>button .i{width:24px!important;height:24px!important;flex:0 0 24px!important}
 header.top>.logo{font-size:19px!important;gap:7px!important}
 header.top>.logo i,header.top>.logo .i{width:23px!important;height:23px!important;flex:0 0 23px!important}
 header.top>.who .coins{font-size:12px!important;padding:5px 9px!important}
