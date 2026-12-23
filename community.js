@@ -30,7 +30,7 @@ async function vCommunity(){
     const like=e.target.closest('[data-like]'),del=e.target.closest('[data-delete]');
     if(like){try{await SB.toggleCommunityLike(+like.dataset.like,like.dataset.liked==='1');await refresh()}catch(err){toast('Could not update like: '+err.message,'alert-circle-outline')}return}
     if(del){try{await SB.deleteCommunityPost(+del.dataset.delete);await refresh();toast('Post deleted','delete')}catch(err){toast('Could not delete post: '+err.message,'alert-circle-outline')}return}
-    const dc=e.target.closest('[data-delete-comment]');if(dc){toast('Comment removal is not available yet','information-outline')}
+    const dc=e.target.closest('[data-delete-comment]');if(dc){try{await SB.deleteCommunityComment(+dc.dataset.deleteComment);await refresh();toast('Comment deleted','delete')}catch(err){toast('Could not delete comment: '+err.message,'alert-circle-outline')}}
   };
   feed.onsubmit=async e=>{
     const form=e.target.closest('.community-comment-form');if(!form)return;e.preventDefault();
