@@ -155,7 +155,7 @@ function aServerTools(el){
   const date=s=>s?new Date(s).toLocaleString():'—';
   const drawRows=(items,mode)=>items.length?items.map((p,i)=>mode==='top'
     ?(i+1)+'. '+safe(p.name)+' — '+fmt(p.val||0)+' value · '+fmt(p.uniq||0)+' unique'
-    :safe(p.name)+' — updated '+date(p.updated_at)).join('\\n'):'No data yet.';
+    :safe(p.name)+' — updated '+date(p.updated_at)).join('\n'):'No data yet.';
   async function refresh(){
     const b=$in('#cvRefresh');b.disabled=true;log.textContent='Loading live server data...';
     try{
