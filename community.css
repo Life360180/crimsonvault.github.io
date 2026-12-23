@@ -1113,3 +1113,75 @@ html body header.top>nav#nav>button{
   white-space:nowrap!important;
 }
 html body header.top>nav#nav>button>span{display:inline!important}
+
+
+/* FINAL: keep logo, page tabs, and account controls on ONE header row */
+html body header.top{
+  display:grid!important;
+  grid-template-columns:max-content minmax(0,1fr) max-content!important;
+  grid-template-rows:auto!important;
+  align-items:center!important;
+  column-gap:clamp(8px,1.4vw,20px)!important;
+  row-gap:0!important;
+  min-width:0!important;
+}
+html body header.top>.logo{
+  grid-column:1!important;
+  grid-row:1!important;
+  min-width:max-content!important;
+  align-self:center!important;
+}
+html body header.top>nav#nav{
+  grid-column:2!important;
+  grid-row:1!important;
+  display:flex!important;
+  visibility:visible!important;
+  opacity:1!important;
+  position:static!important;
+  inset:auto!important;
+  transform:none!important;
+  width:100%!important;
+  min-width:0!important;
+  height:auto!important;
+  max-height:none!important;
+  overflow-x:auto!important;
+  overflow-y:hidden!important;
+  flex-flow:row nowrap!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:clamp(3px,.55vw,8px)!important;
+  margin:0!important;
+  padding:4px 0!important;
+  pointer-events:auto!important;
+  scrollbar-width:thin!important;
+}
+html body header.top>nav#nav>button{
+  display:flex!important;
+  flex:0 0 auto!important;
+  width:auto!important;
+  min-width:max-content!important;
+  min-height:42px!important;
+  padding:6px 9px!important;
+  white-space:nowrap!important;
+}
+html body header.top>nav#nav>button>span{display:inline!important;white-space:nowrap!important}
+html body header.top>.who{
+  grid-column:3!important;
+  grid-row:1!important;
+  display:flex!important;
+  justify-self:end!important;
+  align-self:center!important;
+  min-width:max-content!important;
+}
+html body header.top>#navToggle{display:none!important}
+@media(max-width:760px){
+  html body header.top{
+    grid-template-columns:max-content minmax(0,1fr) max-content!important;
+    column-gap:5px!important;
+  }
+  html body header.top>nav#nav>button{
+    min-height:38px!important;
+    padding:5px 6px!important;
+    font-size:11px!important;
+  }
+}
