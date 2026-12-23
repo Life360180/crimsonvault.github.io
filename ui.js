@@ -26,9 +26,6 @@ $('#authForm').onsubmit=async e=>{e.preventDefault();const n=$('#uName').value,p
   try{if(authMode==='sign'){err=p!==$('#uPass2').value?'Passwords do not match.':await signup(n,p)}else err=await login(n,p)}catch(x){err='Could not reach the server. Try again.'}
   btn.disabled=false;$('#authErr').textContent=err;if(!err){$('#authForm').reset();showApp()}};
 $('#logout').onclick=async()=>{await logout();$('#auth').hidden=false;$('#app').hidden=true};
-$('#navClose').onclick=closeQuickNav;$('#navScrim').onclick=closeQuickNav;
-$('#quickNav').onclick=e=>{const b=e.target.closest('button[data-v]');if(!b)return;const v=b.dataset.v;closeQuickNav();v==='admin'?(SB_ON?(IS_ADMIN?go('admin'):null):adminGate()):go(v)};
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeQuickNav()});
 $('#nav').onclick=e=>{const b=e.target.closest('button');if(b){b.dataset.v==='admin'?(SB_ON?(IS_ADMIN?go('admin'):null):adminGate()):go(b.dataset.v)}};
 
 
