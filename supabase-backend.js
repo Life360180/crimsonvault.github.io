@@ -149,6 +149,7 @@
   async function audit(action,target=null,details={}){const {error}=await CL.rpc('admin_log_action',{p_action:action,p_target:target,p_details:details});if(error)throw error;}
   /* ---- API object handed to the app as SB ---- */
   const API={
+    async logAdminAction(action,target=null,details={}){await audit(action,target,details);},
     async pushConfig(key,value){const {error}=await CL.from('config').upsert({key,value,updated_at:new Date().toISOString()});if(error)throw error;await audit('Updated global configuration',key,{config:key});return true},
     async bumpDrop(k){const {error}=await CL.rpc('bump_drop',{k});if(error)throw error;await audit('Sent global reward drop',k,{reward:k});return true},
     async listAudit(limit=150){if(!IS_ADMIN)throw new Error('Admin access required.');const {data,error}=await CL.rpc('admin_list_audit',{p_limit:limit});if(error)throw error;return data||[]},
