@@ -6,12 +6,12 @@ let admTab='cmd',cmdQ='',cmdShown=120,editCard=-1;
 function vAdmin(){
   if(!(SB_ON&&IS_ADMIN)&&sessionStorageGet('cv.admin')!=='1'){go('packs');return}
   $('#view').onclick=null;
-  const tabs=[['cmd','Commands','console-line'],['ply','Players','account-group'],['set','Settings','tune-variant'],['cc','Custom cards','cards-playing'],['cp','Custom packs','package-variant'],['ev','Events','lightning-bolt']];
+  const tabs=[['cmd','Commands','console-line'],['ply','Players','account-group'],['inv','Inventory','cards-playing'],['set','Settings','tune-variant'],['cc','Custom cards','cards-playing'],['cp','Custom packs','package-variant'],['ev','Events','lightning-bolt']];
   $('#view').innerHTML=`${sec('Admin panel','Applies to your account')}<button class="btn ghost sm" id="lock" type="button" style="margin-bottom:14px">${ic('lock')}Lock panel</button>
   <div class="tabs2 wide" id="at">${tabs.map(t=>`<button data-t="${t[0]}" type="button" class="${admTab===t[0]?'on':''}">${ic(t[2])}${t[1]}</button>`).join('')}</div><div id="ab" style="margin-top:18px"></div>`;
   $('#at').onclick=e=>{const b=e.target.closest('button');if(b){admTab=b.dataset.t;vAdmin()}};
   $('#lock').onclick=()=>{sessionStorageSet('cv.admin','0');go('packs')};
-  ({cmd:aCmd,ply:aPly,set:aSet,cc:aCards,cp:aPacks,ev:aEvents})[admTab]($('#ab'))}
+  ({cmd:aCmd,ply:aPly,inv:aAdminInventory,set:aSet,cc:aCards,cp:aPacks,ev:aEvents})[admTab]($('#ab'))}
 /* ---- commands ---- */
 function aCmd(el){
   el.innerHTML=`<p class="muted">${fmt(CMDS.length)} commands. They apply to your own account.</p>
