@@ -118,13 +118,73 @@ boot();
 
 /* ---- global server tools ---- */
 function aServerTools(el){
-  el.innerHTML='<p class="muted">Publish a live notice to every player currently using Crimson Vault.</p><div class="form"><div class="full"><label for="cvNotice">Announcement message</label><textarea id="cvNotice" rows="4" maxlength="240" placeholder="Write a short server announcement..."></textarea></div><div><label for="cvNoticeType">Style</label><select id="cvNoticeType"><option value="info">Info</option><option value="event">Event</option><option value="warning">Important</option></select></div><div class="full acts"><button class="btn" id="cvPublish" type="button">Publish announcement</button><button class="btn ghost" id="cvClear" type="button">Clear announcement</button></div></div><div class="log" id="cvToolLog">Loading current announcement...</div><h3 style="margin-top:24px">Admin quick stats</h3><div class="stats"><div class="stat"><div><b id="cvAdminName">—</b><span>Signed-in admin</span></div></div><div class="stat"><div><b id="cvAdminCards">—</b><span>Cards in your inventory</span></div></div><div class="stat"><div><b id="cvAdminPacks">—</b><span>Pack types owned</span></div></div></div>';
-  const msg=el.querySelector('#cvNotice'),type=el.querySelector('#cvNoticeType'),log=el.querySelector('#cvToolLog');
-  const show=v=>{msg.value=v&&v.message||'';type.value=v&&v.type||'info';log.textContent=v&&v.active?'Live announcement: '+v.message:'No announcement is currently live.'};
-  show(window.CV_ANNOUNCEMENT||null);
-  el.querySelector('#cvAdminName').textContent=ME&&ME.rec?ME.rec.name:'Admin';
-  el.querySelector('#cvAdminCards').textContent=fmt(totalCards(D().inv||{}));
-  el.querySelector('#cvAdminPacks').textContent=fmt(Object.keys(D().packs||{}).filter(k=>D().packs[k]>0).length);
-  el.querySelector('#cvPublish').onclick=async()=>{const message=msg.value.trim();if(!message)return log.textContent='Enter an announcement first.';const b=el.querySelector('#cvPublish');b.disabled=true;try{await SB.pushConfig('announcement',{active:true,message:message.slice(0,240),type:type.value,updated_at:new Date().toISOString()});log.textContent='Announcement published to the server.';}catch(e){log.textContent='Publish failed: '+(e.message||e)}finally{b.disabled=false}};
-  el.querySelector('#cvClear').onclick=async()=>{const b=el.querySelector('#cvClear');b.disabled=true;try{await SB.pushConfig('announcement',{active:false,message:'',type:'info',updated_at:new Date().toISOString()});msg.value='';log.textContent='Announcement cleared for everyone.';}catch(e){log.textContent='Clear failed: '+(e.message||e)}finally{b.disabled=false}};
+  el.innerHTML=`
+    <div class="bar" style="justify-content:space-between;align-items:center;margin-bottom:14px">
+      <div><h3 style="margin:0">Live server overview</h3><p class="muted tiny" style="margin:4px 0 0">Live data from Crimson Vault's database.</p></div>
+      <button class="btn ghost sm" id="cvRefresh" type="button">${ic('refresh')}Refresh</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><div><b id="cvPlayers">—</b><span>Registered players</span></div></div>
+      <div class="stat"><div><b id="cvBans">—</b><span>Active bans</span></div></div>
+      <div class="stat"><div><b id="cvTop">—</b><span>Top collection value</span></div></div>
+    </div>
+    <div class="grid" style="margin:18px 0">
+      <button class="btn ghost" id="cvPlayersBtn" type="button">${ic('account-group')}Manage players</button>
+      <button class="btn ghost" id="cvInventoryBtn" type="button">${ic('cards-playing')}Player inventories</button>
+      <button class="btn ghost" id="cvEventsBtn" type="button">${ic('lightning-bolt')}Manage events</button>
+      <button class="btn ghost" id="cvSettingsBtn" type="button">${ic('tune-variant')}Global settings</button>
+    </div>
+    <div class="form">
+      <div><h3 style="margin:0 0 10px">Top collectors</h3><div id="cvTopList" class="log">Loading...</div></div>
+      <div><h3 style="margin:0 0 10px">Recently updated players</h3><div id="cvRecentList" class="log">Loading...</div></div>
+    </div>
+    <h3 style="margin:24px 0 10px">Global announcement</h3>
+    <div class="form">
+      <div class="full"><label for="cvNotice">Message for every player</label><textarea id="cvNotice" rows="3" maxlength="240" placeholder="Write a server announcement..."></textarea></div>
+      <div><label for="cvNoticeType">Announcement style</label><select id="cvNoticeType"><option value="info">Info</option><option value="event">Event</option><option value="warning">Important</option></select></div>
+      <div class="full acts"><button class="btn" id="cvPublish" type="button">Publish to everyone</button><button class="btn ghost" id="cvClear" type="button">Clear announcement</button></div>
+    </div>
+    <div class="log" id="cvToolLog" style="margin-top:12px">Checking server...</div>`;
+  const $in=s=>el.querySelector(s),log=$in('#cvToolLog');
+  const goTab=t=>{admTab=t;vAdmin()};
+  $in('#cvPlayersBtn').onclick=()=>goTab('ply');
+  $in('#cvInventoryBtn').onclick=()=>goTab('inv');
+  $in('#cvEventsBtn').onclick=()=>goTab('ev');
+  $in('#cvSettingsBtn').onclick=()=>goTab('set');
+  const safe=s=>clean(s||'Player').slice(0,32);
+  const date=s=>s?new Date(s).toLocaleString():'—';
+  const drawRows=(items,mode)=>items.length?items.map((p,i)=>mode==='top'
+    ?(i+1)+'. '+safe(p.name)+' — '+fmt(p.val||0)+' value · '+fmt(p.uniq||0)+' unique'
+    :safe(p.name)+' — updated '+date(p.updated_at)).join('\\n'):'No data yet.';
+  async function refresh(){
+    const b=$in('#cvRefresh');b.disabled=true;log.textContent='Loading live server data...';
+    try{
+      const s=await SB.adminOverview();
+      $in('#cvPlayers').textContent=fmt(s.players);
+      $in('#cvBans').textContent=fmt(s.activeBans);
+      $in('#cvTop').textContent=s.top.length?fmt(s.top[0].val||0):'0';
+      $in('#cvTopList').textContent=drawRows(s.top,'top');
+      $in('#cvRecentList').textContent=drawRows(s.recent,'recent');
+      log.textContent='Server connected · data refreshed '+new Date().toLocaleTimeString();
+    }catch(e){log.textContent='Could not load server overview: '+(e.message||e)}
+    finally{b.disabled=false}
+  }
+  $in('#cvRefresh').onclick=refresh;
+  const current=window.CV_ANNOUNCEMENT||null;
+  $in('#cvNotice').value=current&&current.message||'';
+  $in('#cvNoticeType').value=current&&current.type||'info';
+  $in('#cvPublish').onclick=async()=>{
+    const message=$in('#cvNotice').value.trim();if(!message){log.textContent='Enter an announcement first.';return}
+    const b=$in('#cvPublish');b.disabled=true;
+    try{await SB.pushConfig('announcement',{active:true,message:message.slice(0,240),type:$in('#cvNoticeType').value,updated_at:new Date().toISOString()});log.textContent='Announcement published to every player.'}
+    catch(e){log.textContent='Publish failed: '+(e.message||e)}
+    finally{b.disabled=false}
+  };
+  $in('#cvClear').onclick=async()=>{
+    const b=$in('#cvClear');b.disabled=true;
+    try{await SB.pushConfig('announcement',{active:false,message:'',type:'info',updated_at:new Date().toISOString()});$in('#cvNotice').value='';log.textContent='Announcement cleared for everyone.'}
+    catch(e){log.textContent='Clear failed: '+(e.message||e)}
+    finally{b.disabled=false}
+  };
+  refresh();
 }
