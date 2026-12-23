@@ -9,8 +9,8 @@ function vAdmin(){
   const tabs=[['cmd','Commands','console-line'],['ply','Players','account-group'],['inv','Inventory','cards-playing'],['set','Settings','tune-variant'],['cc','Custom cards','cards-playing'],['cp','Custom packs','package-variant'],['ev','Events','lightning-bolt'],['tools','Server tools','shield-star'],['logs','Admin logs','clipboard-text-clock']];
   $('#view').innerHTML=`${sec('Admin panel','Applies to your account')}<button class="btn ghost sm" id="lock" type="button" style="margin-bottom:14px">${ic('lock')}Lock panel</button>
   <div class="tabs2 wide" id="at">${tabs.map(t=>`<button data-t="${t[0]}" type="button" class="${admTab===t[0]?'on':''}">${ic(t[2])}${t[1]}</button>`).join('')}</div><div id="ab" style="margin-top:18px"></div>`;
-  $('#at').onclick=e=>{const b=e.target.closest('button');if(b){admTab=b.dataset.t;vAdmin()}};
-  $('#lock').onclick=()=>{sessionStorageSet('cv.admin','0');go('packs')};
+  $('#at').onclick=e=>{const b=e.target.closest('button');if(b){if(SB_ON&&IS_ADMIN)SB.logAdminAction('Opened admin section',b.dataset.t,{}).catch(()=>{});admTab=b.dataset.t;vAdmin()}};
+  $('#lock').onclick=()=>{if(SB_ON&&IS_ADMIN)SB.logAdminAction('Locked admin panel').catch(()=>{});sessionStorageSet('cv.admin','0');go('packs')};
   ({cmd:aCmd,ply:aPly,inv:aAdminInventory,set:aSet,cc:aCards,cp:aPacks,ev:aEvents,tools:aServerTools,logs:aAuditLogs})[admTab]($('#ab'))}
 /* ---- commands ---- */
 function aCmd(el){
@@ -25,8 +25,8 @@ function aCmd(el){
     const cm=$('#cm');if(cm)cm.onclick=()=>{cmdShown+=240;list()}};
   list();
   $('#cs').oninput=e=>{cmdQ=e.target.value;cmdShown=120;list()};
-  $('#cl').onclick=e=>{const b=e.target.closest('button[data-n]');if(b)log(runCommand(b.dataset.n))};
-  $('#cf').onsubmit=e=>{e.preventDefault();log(runCommand($('#cin').value));$('#cin').value=''}}
+  $('#cl').onclick=e=>{const b=e.target.closest('button[data-n]');if(b){const cmd=b.dataset.n;log(runCommand(cmd));if(SB_ON&&IS_ADMIN)SB.logAdminAction('Ran admin command',cmd,{}).catch(()=>{})}};
+  $('#cf').onsubmit=e=>{e.preventDefault();const cmd=$('#cin').value;log(runCommand(cmd));if(SB_ON&&IS_ADMIN)SB.logAdminAction('Ran admin command',cmd,{}).catch(()=>{});$('#cin').value=''}}
 /* ---- players ---- */
 function aPly(el){
   if(SB_ON){if(typeof aPlyOnline==='function')return aPlyOnline(el);el.innerHTML='<p class="err">Ban tools failed to load. Refresh the page.</p>';return;}
@@ -60,8 +60,8 @@ function aSet(el){
   <div><label for="sd">Daily reward multiplier</label><input id="sd" type="number" step="0.1" min="0" max="100" value="${s.dailyMult}"></div>
   <div class="full acts"><button class="btn" type="submit" style="max-width:200px">Save settings</button><button class="btn ghost" id="sr" type="button" style="max-width:200px">Reset to defaults</button></div></form>`;
   const num=(id,d,lo,hi)=>{const v=parseFloat($(id).value);return isNaN(v)?d:Math.min(hi,Math.max(lo,v))};
-  $('#sf').onsubmit=e=>{e.preventDefault();CUS.set={luck:num('#sl',0,0,.5),sellMult:num('#ss',1,0,100),priceMult:num('#sp',1,0,100),dailyMult:num('#sd',1,0,100)};saveCustom();toast('Settings saved')};
-  $('#sr').onclick=()=>{CUS.set={luck:0,sellMult:1,priceMult:1,dailyMult:1};saveCustom();aSet(el);toast('Defaults restored')}}
+  $('#sf').onsubmit=e=>{e.preventDefault();CUS.set={luck:num('#sl',0,0,.5),sellMult:num('#ss',1,0,100),priceMult:num('#sp',1,0,100),dailyMult:num('#sd',1,0,100)};saveCustom();if(SB_ON&&IS_ADMIN)SB.logAdminAction('Changed local admin settings',null,CUS.set).catch(()=>{});toast('Settings saved')};
+  $('#sr').onclick=()=>{CUS.set={luck:0,sellMult:1,priceMult:1,dailyMult:1};saveCustom();if(SB_ON&&IS_ADMIN)SB.logAdminAction('Reset local admin settings').catch(()=>{});aSet(el);toast('Defaults restored')}}
 /* ---- custom cards ---- */
 function aCards(el){
   const c=editCard>=0?CUS.cards[editCard]:null,live=CUS.cards.map((x,i)=>[x,i]).filter(p=>p[0]&&!p[0].del);
