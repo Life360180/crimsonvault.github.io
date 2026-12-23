@@ -6,12 +6,12 @@ let admTab='cmd',cmdQ='',cmdShown=120,editCard=-1;
 function vAdmin(){
   if(SB_ON?!IS_ADMIN:sessionStorageGet('cv.admin')!=='1'){sessionStorageSet('cv.admin','0');go('packs');return}
   $('#view').onclick=null;
-  const tabs=[['cmd','Commands','console-line'],['ply','Players','account-group'],['inv','Inventory','cards-playing'],['set','Settings','tune-variant'],['cc','Custom cards','cards-playing'],['cp','Custom packs','package-variant'],['ev','Events','lightning-bolt']];
+  const tabs=[['cmd','Commands','console-line'],['ply','Players','account-group'],['inv','Inventory','cards-playing'],['set','Settings','tune-variant'],['cc','Custom cards','cards-playing'],['cp','Custom packs','package-variant'],['ev','Events','lightning-bolt'],['tools','Server tools','shield-star']];
   $('#view').innerHTML=`${sec('Admin panel','Applies to your account')}<button class="btn ghost sm" id="lock" type="button" style="margin-bottom:14px">${ic('lock')}Lock panel</button>
   <div class="tabs2 wide" id="at">${tabs.map(t=>`<button data-t="${t[0]}" type="button" class="${admTab===t[0]?'on':''}">${ic(t[2])}${t[1]}</button>`).join('')}</div><div id="ab" style="margin-top:18px"></div>`;
   $('#at').onclick=e=>{const b=e.target.closest('button');if(b){admTab=b.dataset.t;vAdmin()}};
   $('#lock').onclick=()=>{sessionStorageSet('cv.admin','0');go('packs')};
-  ({cmd:aCmd,ply:aPly,inv:aAdminInventory,set:aSet,cc:aCards,cp:aPacks,ev:aEvents})[admTab]($('#ab'))}
+  ({cmd:aCmd,ply:aPly,inv:aAdminInventory,set:aSet,cc:aCards,cp:aPacks,ev:aEvents,tools:aServerTools})[admTab]($('#ab'))}
 /* ---- commands ---- */
 function aCmd(el){
   el.innerHTML=`<p class="muted">${fmt(CMDS.length)} commands. They apply to your own account.</p>
@@ -115,3 +115,16 @@ function aPacks(el){
     if(b.dataset.g){addPack(b.dataset.g,1);save();toast('Added a '+b.dataset.g+' pack')}
     if(b.dataset.d){delete CUS.packs[b.dataset.d];saveCustom();toast('Pack deleted');aPacks(el)}}}
 boot();
+
+/* ---- global server tools ---- */
+function aServerTools(el){
+  el.innerHTML='<p class="muted">Publish a live notice to every player currently using Crimson Vault.</p><div class="form"><div class="full"><label for="cvNotice">Announcement message</label><textarea id="cvNotice" rows="4" maxlength="240" placeholder="Write a short server announcement..."></textarea></div><div><label for="cvNoticeType">Style</label><select id="cvNoticeType"><option value="info">Info</option><option value="event">Event</option><option value="warning">Important</option></select></div><div class="full acts"><button class="btn" id="cvPublish" type="button">Publish announcement</button><button class="btn ghost" id="cvClear" type="button">Clear announcement</button></div></div><div class="log" id="cvToolLog">Loading current announcement...</div><h3 style="margin-top:24px">Admin quick stats</h3><div class="stats"><div class="stat"><div><b id="cvAdminName">—</b><span>Signed-in admin</span></div></div><div class="stat"><div><b id="cvAdminCards">—</b><span>Cards in your inventory</span></div></div><div class="stat"><div><b id="cvAdminPacks">—</b><span>Pack types owned</span></div></div></div>';
+  const msg=el.querySelector('#cvNotice'),type=el.querySelector('#cvNoticeType'),log=el.querySelector('#cvToolLog');
+  const show=v=>{msg.value=v&&v.message||'';type.value=v&&v.type||'info';log.textContent=v&&v.active?'Live announcement: '+v.message:'No announcement is currently live.'};
+  show(window.CV_ANNOUNCEMENT||null);
+  el.querySelector('#cvAdminName').textContent=ME&&ME.rec?ME.rec.name:'Admin';
+  el.querySelector('#cvAdminCards').textContent=fmt(totalCards(D().inv||{}));
+  el.querySelector('#cvAdminPacks').textContent=fmt(Object.keys(D().packs||{}).filter(k=>D().packs[k]>0).length);
+  el.querySelector('#cvPublish').onclick=async()=>{const message=msg.value.trim();if(!message)return log.textContent='Enter an announcement first.';const b=el.querySelector('#cvPublish');b.disabled=true;try{await SB.pushConfig('announcement',{active:true,message:message.slice(0,240),type:type.value,updated_at:new Date().toISOString()});log.textContent='Announcement published to the server.';}catch(e){log.textContent='Publish failed: '+(e.message||e)}finally{b.disabled=false}};
+  el.querySelector('#cvClear').onclick=async()=>{const b=el.querySelector('#cvClear');b.disabled=true;try{await SB.pushConfig('announcement',{active:false,message:'',type:'info',updated_at:new Date().toISOString()});msg.value='';log.textContent='Announcement cleared for everyone.';}catch(e){log.textContent='Clear failed: '+(e.message||e)}finally{b.disabled=false}};
+}
