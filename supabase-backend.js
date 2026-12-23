@@ -146,10 +146,12 @@
       if(ie){uid=null;return false}p={name:fallback}}
     await enter(p.name,false);return true};
   addEventListener('visibilitychange',()=>{if(document.hidden)flush()});addEventListener('pagehide',()=>{flush()});
+  async function audit(action,target=null,details={}){const {error}=await CL.rpc('admin_log_action',{p_action:action,p_target:target,p_details:details});if(error)throw error;}
   /* ---- API object handed to the app as SB ---- */
   const API={
-    async pushConfig(key,value){const {error}=await CL.from('config').upsert({key,value,updated_at:new Date().toISOString()});if(error)throw error;return true},
-    async bumpDrop(k){const {error}=await CL.rpc('bump_drop',{k});if(error)toast('Could not send: '+error.message,'alert-circle-outline')},
+    async pushConfig(key,value){const {error}=await CL.from('config').upsert({key,value,updated_at:new Date().toISOString()});if(error)throw error;await audit('Updated global configuration',key,{config:key});return true},
+    async bumpDrop(k){const {error}=await CL.rpc('bump_drop',{k});if(error)throw error;await audit('Sent global reward drop',k,{reward:k});return true},
+    async listAudit(limit=150){if(!IS_ADMIN)throw new Error('Admin access required.');const {data,error}=await CL.rpc('admin_list_audit',{p_limit:limit});if(error)throw error;return data||[]},
     async listProfiles(col){const {data,error}=await CL.from('profiles').select('id,name,val,uniq,opened,best,bid').order(col,{ascending:false}).limit(100);if(error)throw error;return data||[]},
     async adminOverview(){
       if(!IS_ADMIN)throw new Error('Admin access required.');
@@ -170,13 +172,13 @@
       if(ae)return ae.message;if(admin)return 'Admin accounts cannot be banned.';
       const expires_at=kind==='permanent'?null:new Date(Date.now()+duration*(kind==='timeout'?60000:3600000)).toISOString();
       const {error}=await CL.from('player_bans').upsert({user_id:userId,kind,message:message||'Your account is currently restricted from Crimson Vault.',expires_at,created_by:uid,created_at:new Date().toISOString()});
-      return error?error.message:'';
+      if(error)return error.message;await audit(kind==='permanent'?'Permanently banned player':kind==='timeout'?'Timed out player':'Temporarily banned player',userId,{kind,duration,message:message||''});return '';
     },
-    async removeBan(userId){const {error}=await CL.from('player_bans').delete().eq('user_id',userId);return error?error.message:''},
-    async sendInbox(userId,msg){const {error}=await CL.rpc('admin_send_inbox',{target_user_id:userId,message:msg});return error?error.message:''},
+    async removeBan(userId){const {error}=await CL.from('player_bans').delete().eq('user_id',userId);if(error)return error.message;await audit('Unbanned player',userId,{});return ''},
+    async sendInbox(userId,msg){const {error}=await CL.rpc('admin_send_inbox',{target_user_id:userId,message:msg});if(error)return error.message;await audit('Changed player account',userId,{message:msg});return ''},
     async adminInventory(action,target,itemType=null,itemId=null,amount=1,unitPrice=0){
       const {data,error}=await CL.rpc('admin_inventory_manage',{p_action:action,p_target:target,p_item_type:itemType,p_item_id:itemId==null?null:String(itemId),p_amount:amount,p_unit_price:unitPrice});
-      if(error)throw error;return data||{};
+      if(error)throw error;await audit('Inventory action: '+action,target,{item_type:itemType,item_id:itemId,amount,unit_price:unitPrice});return data||{};
     },
     async listMarketplace(){
       const {data,error}=await CL.rpc('market_rpc',{p_action:'list'});
