@@ -4,7 +4,7 @@ function iconPicker(id,val){return `<div class="picker" id="${id}" data-v="${IC[
 function wirePicker(id){const p=$('#'+id);p.onclick=e=>{const b=e.target.closest('button');if(!b)return;p.dataset.v=b.dataset.n;p.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))}}
 let admTab='cmd',cmdQ='',cmdShown=120,editCard=-1;
 function vAdmin(){
-  if(!(SB_ON&&IS_ADMIN)&&sessionStorageGet('cv.admin')!=='1'){go('packs');return}
+  if(SB_ON?!IS_ADMIN:sessionStorageGet('cv.admin')!=='1'){sessionStorageSet('cv.admin','0');go('packs');return}
   $('#view').onclick=null;
   const tabs=[['cmd','Commands','console-line'],['ply','Players','account-group'],['inv','Inventory','cards-playing'],['set','Settings','tune-variant'],['cc','Custom cards','cards-playing'],['cp','Custom packs','package-variant'],['ev','Events','lightning-bolt']];
   $('#view').innerHTML=`${sec('Admin panel','Applies to your account')}<button class="btn ghost sm" id="lock" type="button" style="margin-bottom:14px">${ic('lock')}Lock panel</button>
