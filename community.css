@@ -230,3 +230,36 @@
   }
   .top>.who .av,.top>.who #logout{display:none!important}
 }
+
+
+/* Let very large virtual balances clip instead of stealing navigation space. */
+@media (min-width:761px) and (max-width:1100px){
+  .top{
+    grid-template-columns:max-content minmax(0,1fr) 54px!important;
+    overflow:hidden!important;
+    column-gap:8px!important;
+  }
+  .top>.who{
+    width:54px!important;
+    max-width:54px!important;
+    min-width:0!important;
+    overflow:hidden!important;
+  }
+  .top>.who .coins{
+    width:54px!important;
+    max-width:54px!important;
+    min-width:0!important;
+    box-sizing:border-box!important;
+    overflow:hidden!important;
+    justify-content:flex-start!important;
+    white-space:nowrap!important;
+  }
+  .top>.who .coins #coinBox{
+    display:inline-block!important;
+    min-width:0!important;
+    max-width:26px!important;
+    overflow:hidden!important;
+    text-overflow:clip!important;
+    white-space:nowrap!important;
+  }
+}
