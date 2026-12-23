@@ -83,40 +83,57 @@ function aPlyOnline(el){
 }
 
 function aAdminInventory(el){
-  el.innerHTML='<p class="muted">Choose a player to inspect their full collection.</p>';
+  el.innerHTML='<p class="muted">Select a player, then open their inventory in a separate window.</p>';
   SB.listProfiles('val').then(rows=>{
     el.innerHTML=`<div class="form"><div class="full"><label for="adminInvPlayer">Player account</label><select id="adminInvPlayer">${rows.map(r=>'<option value="'+r.id+'">'+esc(r.name)+'</option>').join('')}</select></div></div>
-    <button class="btn" id="adminInvLoad" type="button">Load inventory</button><div id="adminInvResults" style="margin-top:16px"></div>`;
-    const panel=el.querySelector('#adminInvResults');
-    const load=async()=>{
-      panel.innerHTML='<p class="muted">Loading inventory...</p>';
-      try{
-        const target=el.querySelector('#adminInvPlayer').value;
-        const result=await SB.adminInventory('view',target),d=result.data||{},maps=[['Cards','inv'],['Printed cards','printed']];
-        let html='<h3>'+esc(result.name||'Player')+'</h3><p class="muted">'+fmt(d.coins||0)+' coins</p>';
-        for(const [heading,key] of maps){
-          const entries=Object.entries(d[key]||{}).filter(([id,n])=>(+n||0)>0).sort((a,b)=>+a[0]-+b[0]);
-          html+='<h4>'+heading+'</h4>';
-          html+=entries.length?entries.map(([id,n])=>{
-            const num=+id,price=sellValue(num);
-            return '<div class="cmd"><div><b>'+esc(cardName(num))+'</b><div class="muted tiny">#'+(num+1)+' · '+fmt(n)+' copies · '+fmt(price)+' coins each</div></div><div class="acts"><button class="btn ghost" data-action="transfer_card" data-type="'+key+'" data-id="'+num+'" data-count="'+n+'">Send to me</button><button class="btn ghost" data-action="sell_card" data-type="'+key+'" data-id="'+num+'" data-count="'+n+'" data-price="'+price+'">Sell</button></div></div>';
-          }).join(''):'<p class="muted tiny">None.</p>';
-        }
-        const packs=Object.entries(d.packs||{}).filter(([id,n])=>(+n||0)>0);
-        html+='<h4>Packs</h4>'+(packs.length?packs.map(([id,n])=>'<div class="cmd"><b>'+esc(id)+' · '+fmt(n)+'</b><button class="btn ghost" data-action="transfer_pack" data-id="'+esc(id)+'" data-count="'+n+'">Send to me</button></div>').join(''):'<p class="muted tiny">None.</p>');
-        panel.innerHTML=html;
-      }catch(e){panel.innerHTML='<p class="err">Could not load: '+esc(e.message||e)+'</p>'}
+    <button class="btn" id="adminInvOpen" type="button">Open selected player's inventory</button>`;
+    const open=()=>{
+      const old=document.getElementById('cvAdminInvModal');if(old)old.remove();
+      const modal=document.createElement('div');modal.id='cvAdminInvModal';
+      modal.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(4,5,12,.86);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:18px;';
+      modal.innerHTML=`<section style="width:min(920px,100%);max-height:90vh;overflow:auto;background:var(--panel,#17151b);border:1px solid rgba(255,255,255,.13);border-radius:18px;padding:20px;box-shadow:0 24px 90px #000b;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:-20px;background:var(--panel,#17151b);padding:4px 0 14px;z-index:2;border-bottom:1px solid rgba(255,255,255,.1)">
+          <div><h2 id="cvInvTitle" style="margin:0">Player inventory</h2><p class="muted tiny" style="margin:4px 0 0">Cards, printed cards, packs and account balance</p></div>
+          <button class="btn ghost" id="cvInvClose" type="button" aria-label="Close inventory">✕ Close</button>
+        </div>
+        <div id="cvInvBody" style="padding-top:12px"><p class="muted">Loading inventory...</p></div>
+      </section>`;
+      document.body.appendChild(modal);
+      const close=()=>modal.remove();
+      modal.querySelector('#cvInvClose').onclick=close;
+      modal.addEventListener('click',e=>{if(e.target===modal)close()});
+      const panel=modal.querySelector('#cvInvBody');
+      const load=async()=>{
+        panel.innerHTML='<p class="muted">Loading inventory...</p>';
+        try{
+          const target=el.querySelector('#adminInvPlayer').value;
+          const result=await SB.adminInventory('view',target),d=result.data||{},maps=[['Cards','inv'],['Printed cards','printed']];
+          modal.querySelector('#cvInvTitle').textContent=(result.name||'Player')+' — Inventory';
+          let html='<div class="cmd"><b>Wallet</b><span>'+fmt(d.coins||0)+' coins</span></div>';
+          for(const [heading,key] of maps){
+            const entries=Object.entries(d[key]||{}).filter(([id,n])=>(+n||0)>0).sort((a,b)=>+a[0]-+b[0]);
+            html+='<h3 style="margin:22px 0 10px">'+heading+'</h3>';
+            html+=entries.length?entries.map(([id,n])=>{
+              const num=+id,price=sellValue(num);
+              return '<div class="cmd"><div style="min-width:0"><b>'+esc(cardName(num))+'</b><div class="muted tiny">#'+(num+1)+' · '+fmt(n)+' copies · '+fmt(price)+' coins each</div></div><div class="acts" style="flex-wrap:wrap"><button class="btn ghost" data-action="transfer_card" data-type="'+key+'" data-id="'+num+'" data-count="'+n+'">Send to me</button><button class="btn ghost" data-action="sell_card" data-type="'+key+'" data-id="'+num+'" data-count="'+n+'" data-price="'+price+'">Sell</button></div></div>';
+            }).join(''):'<p class="muted tiny">No items.</p>';
+          }
+          const packs=Object.entries(d.packs||{}).filter(([id,n])=>(+n||0)>0);
+          html+='<h3 style="margin:22px 0 10px">Packs</h3>'+(packs.length?packs.map(([id,n])=>'<div class="cmd"><div><b>'+esc(id)+'</b><div class="muted tiny">'+fmt(n)+' pack(s)</div></div><button class="btn ghost" data-action="transfer_pack" data-id="'+esc(id)+'" data-count="'+n+'">Send to me</button></div>').join(''):'<p class="muted tiny">No packs.</p>');
+          panel.innerHTML=html;
+        }catch(e){panel.innerHTML='<p class="err">Could not load inventory: '+esc(e.message||e)+'</p>'}
+      };
+      panel.onclick=async e=>{
+        const b=e.target.closest('button[data-action]');if(!b)return;
+        const count=+b.dataset.count||1,raw=prompt('How many? (1–'+count+')',String(count));if(raw===null)return;
+        const amount=Math.max(1,Math.min(count,parseInt(raw)||0));if(!amount)return;
+        if(!confirm(b.dataset.action==='sell_card'?'Sell these copies to the player?':'Transfer these items to your admin account?'))return;
+        b.disabled=true;
+        try{await SB.adminInventory(b.dataset.action,el.querySelector('#adminInvPlayer').value,b.dataset.type||null,b.dataset.id,amount,+b.dataset.price||0);await load()}
+        catch(e){alert('Action failed: '+(e.message||e));b.disabled=false}
+      };
+      load();
     };
-    el.querySelector('#adminInvLoad').onclick=load;
-    el.onchange=e=>{if(e.target.id==='adminInvPlayer')panel.innerHTML=''};
-    panel.onclick=async e=>{
-      const b=e.target.closest('button[data-action]');if(!b)return;
-      const count=+b.dataset.count||1,raw=prompt('How many? (1–'+count+')',String(count));if(raw===null)return;
-      const amount=Math.max(1,Math.min(count,parseInt(raw)||0));if(!amount)return;
-      if(!confirm(b.dataset.action==='sell_card'?'Sell these copies to the player?':'Transfer these items to your admin account?'))return;
-      b.disabled=true;
-      try{await SB.adminInventory(b.dataset.action,el.querySelector('#adminInvPlayer').value,b.dataset.type||null,b.dataset.id,amount,+b.dataset.price||0);await load()}
-      catch(e){alert('Action failed: '+(e.message||e));b.disabled=false}
-    };
+    el.querySelector('#adminInvOpen').onclick=open;
   }).catch(e=>{el.innerHTML='<p class="err">Could not load players: '+esc(e.message||e)+'</p>'});
 }
