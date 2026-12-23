@@ -51,3 +51,5 @@
 .market-history{display:grid;gap:5px}.market-history-row{font-size:12px;color:var(--muted);padding:7px 0;border-bottom:1px solid var(--line)}
 .market-trade{justify-content:space-between}.market-trade p{margin:5px 0;font-size:13px}.market-trade small{color:var(--muted)}.market-trade-actions{display:flex;gap:6px;flex-wrap:wrap}
 @media(max-width:760px){.market-wallet{flex-wrap:wrap}.market-wallet small{width:100%;margin:0}.market-form-row{grid-template-columns:1fr}.market-item{gap:10px;padding:9px}.market-item-card{width:78px}.market-trade{align-items:flex-start;flex-direction:column}.market-trade-actions{width:100%}.market-trade-actions button{flex:1}}
+
+.marketplace-tabs .btn{min-width:120px}.marketplace-tabs .btn.gold{border-color:#d59a32}.community-feed[hidden],#marketPanel[hidden]{display:none!important}
