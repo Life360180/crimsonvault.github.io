@@ -91,3 +91,33 @@
   }
   #nav>button span{font-size:9px!important}
 }
+
+
+/* Chromebook / compact laptop viewport: keep the seven main tabs in one row. */
+@media (min-width:761px) and (max-width:1100px){
+  .top{
+    display:flex!important;
+    flex-wrap:wrap!important;
+    align-items:center!important;
+    gap:10px 16px!important;
+  }
+  .top>.logo{order:1!important}
+  .top>.who{order:2!important;margin-left:auto!important}
+  .top>#nav{
+    order:3!important;
+    display:grid!important;
+    grid-template-columns:repeat(7,minmax(0,1fr))!important;
+    flex:1 0 100%!important;
+    width:100%!important;
+    min-width:0!important;
+    gap:4px!important;
+    justify-content:stretch!important;
+  }
+  .top>#nav>button{
+    min-width:0!important;
+    justify-content:center!important;
+    padding:9px 4px!important;
+    white-space:nowrap!important;
+    font-size:clamp(10px,1.15vw,13px)!important;
+  }
+}
