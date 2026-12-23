@@ -793,3 +793,62 @@ html body header.top > nav#nav > button.on {
   }
   .nav-toggle { width: 38px !important; height: 38px !important; flex-basis: 38px !important; }
 }
+
+
+/* NAV DRAWER HOTFIX: keep the header above its backdrop so the fixed drawer
+   remains clickable; use flex so the menu button cannot overlap the nav. */
+html body header.top {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  position: sticky !important;
+  z-index: 1000 !important;
+  overflow: visible !important;
+}
+html body header.top > .logo {
+  flex: 0 1 auto !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+}
+html body header.top > .nav-toggle {
+  display: inline-flex !important;
+  order: 2 !important;
+  position: relative !important;
+  z-index: 1003 !important;
+  flex: 0 0 42px !important;
+  margin: 0 !important;
+  font-size: 0 !important;
+}
+html body header.top > .nav-toggle::before {
+  content: "☰" !important;
+  font-family: Arial, sans-serif !important;
+  font-size: 25px !important;
+  line-height: 1 !important;
+}
+html body header.top > .nav-toggle > .i { display: none !important; }
+html body header.top > .who {
+  order: 3 !important;
+  margin-left: auto !important;
+  flex: 0 0 auto !important;
+  width: auto !important;
+  max-width: none !important;
+  overflow: visible !important;
+}
+html body > #app > .nav-scrim {
+  z-index: 999 !important;
+}
+html body header.top > nav#nav {
+  z-index: 1002 !important;
+  width: min(82vw, 310px) !important;
+  max-width: 310px !important;
+}
+html body.nav-drawer-open header.top {
+  z-index: 1000 !important;
+}
+@media (max-width: 760px) {
+  html body header.top { gap: 7px !important; }
+  html body header.top > .nav-toggle {
+    width: 38px !important; height: 38px !important; flex-basis: 38px !important;
+  }
+  html body header.top > .who { width: auto !important; max-width: none !important; }
+}
