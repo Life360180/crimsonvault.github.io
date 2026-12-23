@@ -57,8 +57,8 @@
 /* CLEAN HEADER LAYOUT — one source of truth */
 header.top{
   display:grid!important;
-  grid-template-columns:max-content minmax(0,1fr) max-content!important;
-  grid-template-rows:auto!important;
+  grid-template-columns:minmax(0,1fr) max-content!important;
+  grid-template-rows:auto auto!important;
   align-items:center!important;
   gap:8px!important;
   width:100%!important;
@@ -73,7 +73,7 @@ header.top>.logo{
   white-space:nowrap!important;
 }
 header.top>nav#nav{
-  grid-column:2!important;grid-row:1!important;
+  grid-column:1 / -1!important;grid-row:2!important;
   position:static!important;inset:auto!important;transform:none!important;
   display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;
   align-items:center!important;justify-content:stretch!important;
@@ -98,7 +98,7 @@ header.top>.logo{font-size:19px!important;gap:7px!important}
 header.top>.logo i,header.top>.logo .i{width:23px!important;height:23px!important;flex:0 0 23px!important}
 header.top>.who .coins{font-size:12px!important;padding:5px 9px!important}
 header.top>.who{
-  grid-column:3!important;grid-row:1!important;
+  grid-column:2!important;grid-row:1!important;
   display:flex!important;align-items:center!important;
   justify-self:end!important;min-width:max-content!important;
   max-width:min(28vw,280px)!important;gap:7px!important;
