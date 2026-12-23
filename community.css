@@ -53,3 +53,41 @@
 @media(max-width:760px){.market-wallet{flex-wrap:wrap}.market-wallet small{width:100%;margin:0}.market-form-row{grid-template-columns:1fr}.market-item{gap:10px;padding:9px}.market-item-card{width:78px}.market-trade{align-items:flex-start;flex-direction:column}.market-trade-actions{width:100%}.market-trade-actions button{flex:1}}
 
 .marketplace-tabs .btn{min-width:120px}.marketplace-tabs .btn.gold{border-color:#d59a32}.community-feed[hidden],#marketPanel[hidden]{display:none!important}
+
+
+/* Navigation row fix: keep navigation controls side-by-side. */
+#nav{
+  display:flex!important;
+  flex-direction:row!important;
+  flex-wrap:nowrap!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:4px!important;
+  min-width:0;
+}
+#nav>button{
+  display:inline-flex!important;
+  flex-direction:row!important;
+  flex:0 0 auto!important;
+  align-items:center!important;
+  justify-content:center!important;
+  white-space:nowrap!important;
+}
+@media(max-width:760px){
+  #nav{
+    display:grid!important;
+    grid-template-columns:repeat(7,minmax(0,1fr))!important;
+    flex-direction:row!important;
+    gap:2px!important;
+    overflow:visible!important;
+  }
+  #nav>button{
+    display:flex!important;
+    flex-direction:column!important;
+    min-width:0!important;
+    padding:6px 1px!important;
+    font-size:9px!important;
+    white-space:nowrap!important;
+  }
+  #nav>button span{font-size:9px!important}
+}
