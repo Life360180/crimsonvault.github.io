@@ -25,7 +25,7 @@ function aPlyOnline(el){
     <div id="banList">${active.length?active.map(b=>{const p=rows.find(x=>x.id===b.user_id);return `<div class="cmd"><div><b>${esc(p?p.name:'Unknown player')}</b><div class="muted tiny">${b.kind==='permanent'?'Permanent ban':b.kind==='timeout'?'Timeout':'Temporary ban'} · ${b.expires_at?'Ends '+new Date(b.expires_at).toLocaleString():'No expiry'}<br>${esc(b.message||'')}</div></div><button class="btn ghost" data-unban="${b.user_id}" type="button">Unban</button></div>`}).join(''):'<p class="muted">No active bans.</p>'}</div>
     <div class="log" id="log">Choose a player and an action.</div>`;
     const L=t=>{const x=el.querySelector('#log');if(x)x.textContent=t};
-    el.querySelector('.acts').onclick=async e=>{const b=e.target.closest('button[data-a]');if(!b)return;
+    el.onclick=async e=>{const b=e.target.closest('button[data-a]');if(!b)return;
       const target=el.querySelector('#pp').value,name=el.querySelector('#pp').selectedOptions[0].textContent,n=Math.max(1,parseInt(el.querySelector('#pn').value)||1),a=b.dataset.a;let msg;
       if(a==='coins')msg={t:'coins',n};else if(a==='take')msg={t:'coins',n:-n};
       else if(a==='pack')msg={t:'pack',p:el.querySelector('#pk').value,n};
