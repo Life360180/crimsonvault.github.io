@@ -15,7 +15,24 @@ async function connect(name,pw){const {data:auth,error}=await client.auth.signIn
  client.from('config').select('key,value').eq('key','custom').maybeSingle()
  ]);
  if(pe)throw pe;if(de)throw de;if(ce)throw ce;if(!row?.data)throw new Error('Your Crimson Vault save was not found.');
- data=row.data;ensure(data);ME={key:user.id,rec:{name:profile.name,data}};
+ data=row.data;ensure(data);data.packs=data.packs||{};data.inv=data.inv||{};data.printed=data.printed||{};
+ ME={key:user.id,rec:{name:profile.name,data}};
+ // Process pending admin gifts/updates exactly like the main Crimson Vault client.
+ const {data:pending,error:ie}=await client.from('inbox').select('id,msg').eq('user_id',user.id).order('id');
+ if(ie)throw new Error('Could not load pending account updates: '+ie.message);
+ if(pending?.length){
+  for(const item of pending){
+   const m=item.msg||{};
+   if(m.t==='coins')data.coins=Math.max(0,(Number(data.coins)||0)+(Number(m.n)||0));
+   else if(m.t==='pack'&&PACKS[m.p])addPack(m.p,Number(m.n)||1);
+   else if(m.t==='card'&&Number.isInteger(Number(m.id))&&Number(m.id)>=0&&Number(m.id)<TOTALC())addCard(Number(m.id),Number(m.n)||1);
+   else if(m.t==='reset'){const drops=data.drops;ME.rec.data=newData();ME.rec.data.drops=drops||{};data=ME.rec.data}
+  }
+  const {error:delError}=await client.from('inbox').delete().in('id',pending.map(x=>x.id));
+  if(delError)throw new Error('Your updates were applied but could not clear the inbox: '+delError.message);
+  const {error:saveError}=await client.from('player_data').upsert({id:user.id,data,updated_at:new Date().toISOString()});
+  if(saveError)throw new Error('Could not save your updated packs: '+saveError.message);
+ }
  if(cfg?.value){CUS.cards=cfg.value.cards||[];CUS.packs=cfg.value.packs||{};CUS.set=Object.assign(CUS.set,cfg.value.set||{});applyCustom()}
  const {data:events}=await client.from('config').select('value').eq('key','events').maybeSingle();
  if(events?.value&&typeof events.value==='object'){window.EVS=events.value}
