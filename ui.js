@@ -26,8 +26,22 @@ $('#authForm').onsubmit=async e=>{e.preventDefault();const n=$('#uName').value,p
   try{if(authMode==='sign'){err=p!==$('#uPass2').value?'Passwords do not match.':await signup(n,p)}else err=await login(n,p)}catch(x){err='Could not reach the server. Try again.'}
   btn.disabled=false;$('#authErr').textContent=err;if(!err){$('#authForm').reset();showApp()}};
 $('#logout').onclick=async()=>{await logout();$('#auth').hidden=false;$('#app').hidden=true};
-$('#nav').onclick=e=>{const b=e.target.closest('button');if(b)b.dataset.v==='admin'?(SB_ON?(IS_ADMIN?go('admin'):null):adminGate()):go(b.dataset.v)};
+$('#nav').onclick=e=>{const b=e.target.closest('button');if(b){closeNavDrawer();b.dataset.v==='admin'?(SB_ON?(IS_ADMIN?go('admin'):null):adminGate()):go(b.dataset.v)}};
 
+
+
+/* Side navigation drawer controls */
+function closeNavDrawer(){
+  document.body.classList.remove('nav-drawer-open');
+  const t=$('#navToggle');if(t){t.setAttribute('aria-expanded','false');t.setAttribute('aria-label','Open navigation')}
+}
+function toggleNavDrawer(){
+  const open=document.body.classList.toggle('nav-drawer-open');
+  const t=$('#navToggle');if(t){t.setAttribute('aria-expanded',String(open));t.setAttribute('aria-label',open?'Close navigation':'Open navigation')}
+}
+$('#navToggle').onclick=toggleNavDrawer;
+$('#navScrim').onclick=closeNavDrawer;
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeNavDrawer()});
 
 /* ---- shop ---- */
 function foilHTML(t,cls){const g=PACKS[t].g;return `<div class="foil ${cls||''}" style="--c1:${g[0]};--c2:${g[1]}"><div class="crimp t"></div><div class="emb">${ic(packIcon(t))}</div><div class="pn" style="font-size:${Math.min(2.7,13/t.length).toFixed(2)}em">${t}</div><div class="ps">${PACK_SIZE} CARDS</div><div class="crimp b"></div><div class="shine"></div></div>`}
