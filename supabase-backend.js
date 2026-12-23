@@ -146,6 +146,10 @@
     },
     async removeBan(userId){const {error}=await CL.from('player_bans').delete().eq('user_id',userId);return error?error.message:''},
     async sendInbox(userId,msg){const {error}=await CL.rpc('admin_send_inbox',{target_user_id:userId,message:msg});return error?error.message:''},
+    async adminInventory(action,target,itemType=null,itemId=null,amount=1,unitPrice=0){
+      const {data,error}=await CL.rpc('admin_inventory_manage',{p_action:action,p_target:target,p_item_type:itemType,p_item_id:itemId==null?null:String(itemId),p_amount:amount,p_unit_price:unitPrice});
+      if(error)throw error;return data||{};
+    },
     async listMarketplace(){
       const {data,error}=await CL.rpc('market_rpc',{p_action:'list'});
       if(error)throw error;return data||{};
