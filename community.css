@@ -167,3 +167,11 @@ header.top>#navToggle{display:none!important}
     font-weight:800!important;
   }
 }
+
+/* Slightly enlarge desktop navigation buttons */
+@media (min-width:761px){
+  header.top>nav#nav>button{min-height:40px!important;padding:8px 6px!important;font-size:13px!important;gap:7px!important}
+  header.top>nav#nav>button>span{font-size:13px!important}
+  header.top>nav#nav>button i,header.top>nav#nav>button .i{width:21px!important;height:21px!important;min-width:21px!important;min-height:21px!important;flex-basis:21px!important;font-size:21px!important}
+  header.top>nav#nav>button i svg,header.top>nav#nav>button .i svg{width:21px!important;height:21px!important}
+}
