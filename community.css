@@ -1000,3 +1000,33 @@ html body #navScrim{display:none!important}
 .quick-nav>button .i{width:20px;height:20px;color:#ffd36a;flex:none}
 .quick-nav>button:hover,.quick-nav>button:focus-visible{border-color:#b46b48;background:#251017}
 @media(min-width:761px){.nav-toggle{margin-left:2px}}
+
+
+/* FINAL DRAWER CLEANUP: the source nav is only a template for the drawer.
+   Hide it in the header so no orphaned active tab appears behind the page. */
+html body header.top > nav#nav{
+  display:none!important;
+  position:static!important;
+  inset:auto!important;
+  width:0!important;
+  height:0!important;
+  overflow:hidden!important;
+  transform:none!important;
+  visibility:hidden!important;
+  pointer-events:none!important;
+}
+html body .quick-sidebar-head > #navClose{
+  display:grid!important;
+  place-items:center!important;
+  width:36px!important;
+  height:36px!important;
+  padding:0!important;
+  border:1px solid #9a6b35!important;
+  border-radius:9px!important;
+  background:#241017!important;
+  color:#ffd36a!important;
+  font-size:25px!important;
+  font-weight:700!important;
+  line-height:1!important;
+  opacity:1!important;
+}
