@@ -1,7 +1,7 @@
 /* Pack-opening stage and admin gate. */
 function openPack(type){
-  if(String(type||'').trim().toLowerCase()==='owner pack'&&!IS_ADMIN){toast('The OWNER pack is reserved for admins.','alert-circle-outline');if(view==='packs')render();return}
-  if(!(D().packs[type]>0))return;
+  if(String(type||'').trim().toLowerCase()==='owner pack'&&IS_ADMIN!==true){toast('The OWNER pack is reserved for admins.','alert-circle-outline');if(view==='packs')render();return}
+  if(isOwnerPack(type)&&IS_ADMIN!==true){toast('The OWNER pack is reserved for admins.','alert-circle-outline');return}if(!(D().packs[type]>0))return;
   addPack(type,-1);D().opened++;track('open',1);
   const luck=D().luck||0,pulls=[];for(let i=0;i<PACK_SIZE;i++)pulls.push(rollCard(type,luck));
   pulls.sort((a,b)=>cardRar(a)-cardRar(b));pulls.forEach(id=>{noteCard(id);if(cardRar(id)>=3)track('epic',1)});save();coinBar();
