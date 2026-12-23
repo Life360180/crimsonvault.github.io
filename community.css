@@ -39,3 +39,15 @@
 .marketplace-feature em{margin-left:auto;flex:none;font-size:9px;font-style:normal;font-weight:800;letter-spacing:.06em;color:#ffc24a}
 .marketplace-feature:not(.live) em{color:#aaa}
 @media(max-width:760px){.marketplace-hub{grid-template-columns:1fr}.marketplace-feature{padding:11px}}
+
+.marketplace-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.market-wallet{display:flex;align-items:center;gap:12px;padding:12px 15px;margin:0 0 15px;border:1px solid #79521c;border-radius:12px;background:linear-gradient(110deg,#251a0b,#100c09)}
+.market-wallet span{font-weight:700;color:#ffd36a}.market-wallet b{font-size:21px;color:#ffd36a}.market-wallet small{margin-left:auto;color:var(--muted);font-size:11px}
+.market-create{margin-bottom:18px}.market-create form{display:grid;gap:7px}.market-form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.market-section-title{margin:18px 0 10px;font-family:inherit;font-size:15px}
+.market-list{display:grid;gap:10px}.market-item,.market-trade{display:flex;align-items:center;gap:16px;padding:13px;border:1px solid var(--line2);border-radius:13px;background:#120a0d;min-width:0}
+.market-item-card{width:105px;flex:none}.market-item-info{display:grid;gap:6px;min-width:0;flex:1}.market-item-info>strong{color:#ffd36a}.market-item-info small{color:var(--muted);font-size:11px}
+.market-bid-form{display:flex;gap:7px;max-width:310px}.market-bid-form input{min-width:0;flex:1}.market-bid-form button{flex:none}
+.market-history{display:grid;gap:5px}.market-history-row{font-size:12px;color:var(--muted);padding:7px 0;border-bottom:1px solid var(--line)}
+.market-trade{justify-content:space-between}.market-trade p{margin:5px 0;font-size:13px}.market-trade small{color:var(--muted)}.market-trade-actions{display:flex;gap:6px;flex-wrap:wrap}
+@media(max-width:760px){.market-wallet{flex-wrap:wrap}.market-wallet small{width:100%;margin:0}.market-form-row{grid-template-columns:1fr}.market-item{gap:10px;padding:9px}.market-item-card{width:78px}.market-trade{align-items:flex-start;flex-direction:column}.market-trade-actions{width:100%}.market-trade-actions button{flex:1}}
