@@ -903,3 +903,85 @@ html body header.top>nav#nav{
   html body header.top>#navToggle{width:36px!important;min-width:36px!important;height:36px!important}
   html body header.top .header-sub{display:none!important}
 }
+
+
+/* RESTORED TOP NAVIGATION: all section buttons sit in the header again. */
+html body header.top{
+  display:grid!important;
+  grid-template-columns:minmax(135px,185px) minmax(0,1fr) max-content!important;
+  grid-template-rows:auto!important;
+  align-items:center!important;
+  gap:8px!important;
+  width:100%!important;
+  min-width:0!important;
+  overflow:visible!important;
+  box-sizing:border-box!important;
+}
+html body header.top>.logo{grid-column:1!important;grid-row:1!important;min-width:0!important;white-space:nowrap!important}
+html body header.top>nav#nav{
+  grid-column:2!important;grid-row:1!important;
+  position:static!important;inset:auto!important;
+  transform:none!important;visibility:visible!important;pointer-events:auto!important;
+  display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+  align-items:center!important;justify-content:stretch!important;
+  width:100%!important;height:auto!important;min-width:0!important;
+  padding:0!important;margin:0!important;gap:3px!important;
+  overflow:visible!important;background:none!important;
+  border:0!important;box-shadow:none!important;
+}
+html body header.top>nav#nav::before{display:none!important;content:none!important}
+html body header.top>nav#nav>button{
+  display:flex!important;flex:1 1 0!important;min-width:0!important;width:auto!important;
+  min-height:44px!important;height:auto!important;
+  flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  gap:3px!important;padding:6px 2px!important;
+  border:1px solid transparent!important;border-radius:9px!important;
+  white-space:normal!important;overflow:visible!important;
+}
+html body header.top>nav#nav>button .i{width:17px!important;height:17px!important;flex:none!important}
+html body header.top>nav#nav>button>span{
+  display:block!important;visibility:visible!important;opacity:1!important;
+  width:auto!important;max-width:100%!important;height:auto!important;
+  overflow:visible!important;text-overflow:clip!important;
+  font-size:clamp(8px,.85vw,11px)!important;line-height:1.1!important;
+  text-align:center!important;white-space:nowrap!important;
+}
+html body header.top>nav#nav>button.on{
+  color:#fff!important;background:linear-gradient(180deg,#8f1020,#5f0914)!important;
+  border-color:#b63b49!important;box-shadow:inset 0 -3px #ffc24a!important;
+}
+html body header.top>.who{
+  grid-column:3!important;grid-row:1!important;
+  display:flex!important;width:max-content!important;min-width:0!important;max-width:none!important;
+  justify-self:end!important;overflow:visible!important;margin:0!important;
+}
+html body header.top>.who>.coins{
+  display:inline-flex!important;width:max-content!important;min-width:max-content!important;
+  max-width:none!important;overflow:visible!important;white-space:nowrap!important;
+}
+html body header.top>.who>.coins>#coinBox{
+  display:inline-block!important;visibility:visible!important;opacity:1!important;
+  width:max-content!important;max-width:none!important;overflow:visible!important;white-space:nowrap!important;
+}
+html body header.top>.nav-toggle,html body header.top>.header-center{display:none!important}
+html body #navScrim{display:none!important}
+@media(max-width:760px){
+  html body header.top{
+    display:flex!important;flex-wrap:wrap!important;align-items:center!important;
+    justify-content:space-between!important;gap:8px!important;padding:8px 0!important;
+  }
+  html body header.top>.logo{order:1!important;flex:0 0 auto!important}
+  html body header.top>.who{order:2!important;flex:0 0 auto!important}
+  html body header.top>nav#nav{
+    order:3!important;flex:1 0 100%!important;width:100%!important;
+    display:flex!important;overflow-x:auto!important;overflow-y:hidden!important;
+    justify-content:flex-start!important;gap:4px!important;
+    padding:3px 0 6px!important;scrollbar-width:thin!important;
+  }
+  html body header.top>nav#nav>button{
+    flex:0 0 auto!important;min-width:64px!important;width:64px!important;
+    min-height:48px!important;padding:5px 3px!important;
+  }
+  html body header.top>nav#nav>button>span{font-size:9px!important}
+  html body header.top>.who>.av,html body header.top>.who>#logout{display:none!important}
+}
