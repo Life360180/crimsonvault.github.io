@@ -143,3 +143,21 @@ header.top>#navToggle{display:none!important}
   }
   header.top>nav#nav>button>span{display:block!important;font-size:9px!important}
 }
+
+
+/* Header button size correction */
+@media (min-width:761px){
+  header.top>nav#nav{gap:5px!important}
+  header.top>nav#nav>button{
+    min-height:38px!important;
+    padding:7px 4px!important;
+    font-size:12px!important;
+    font-weight:800!important;
+    letter-spacing:.015em!important;
+  }
+  header.top>nav#nav>button>span{
+    font-size:12px!important;
+    line-height:1.1!important;
+    font-weight:800!important;
+  }
+}
