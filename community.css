@@ -1066,3 +1066,50 @@ html body header.top>#navToggle{display:none!important}
 html body header.top{grid-template-columns:minmax(0,1fr) max-content!important}
 html body header.top>.logo{grid-column:1!important}
 html body header.top>.who{grid-column:2!important}
+
+
+/* RESTORE THE MAIN PAGE TABS; KEEP THE HAMBURGER REMOVED */
+html body header.top{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) max-content!important;
+  align-items:center!important;
+  gap:8px 12px!important;
+}
+html body header.top>.logo{grid-column:1!important;grid-row:1!important}
+html body header.top>.who{grid-column:2!important;grid-row:1!important}
+html body header.top>#navToggle{display:none!important}
+html body header.top>nav#nav{
+  grid-column:1 / -1!important;
+  grid-row:2!important;
+  display:flex!important;
+  visibility:visible!important;
+  opacity:1!important;
+  position:static!important;
+  inset:auto!important;
+  width:100%!important;
+  height:auto!important;
+  min-width:0!important;
+  overflow-x:auto!important;
+  overflow-y:hidden!important;
+  flex-wrap:nowrap!important;
+  justify-content:flex-start!important;
+  align-items:center!important;
+  gap:6px!important;
+  padding:7px 0 9px!important;
+  transform:none!important;
+  pointer-events:auto!important;
+  scrollbar-width:thin!important;
+}
+html body header.top>nav#nav>button{
+  display:flex!important;
+  visibility:visible!important;
+  opacity:1!important;
+  position:relative!important;
+  flex:0 0 auto!important;
+  min-width:76px!important;
+  width:auto!important;
+  min-height:48px!important;
+  padding:7px 10px!important;
+  white-space:nowrap!important;
+}
+html body header.top>nav#nav>button>span{display:inline!important}
