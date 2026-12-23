@@ -1,0 +1,74 @@
+/* Crimson Vault mobile-first finishing layer. */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { min-width: 320px; overflow-x: hidden; }
+img, canvas, svg { max-width: 100%; }
+#app, #view, main { min-width: 0; }
+button, input, select { touch-action: manipulation; }
+@media (max-width: 760px) {
+  body { padding-left: max(10px, env(safe-area-inset-left, 0px)); padding-right: max(10px, env(safe-area-inset-right, 0px)); padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+  .top { min-height: 58px; padding: 9px 0; gap: 7px; }
+  .top > .logo { font-size: clamp(15px, 4vw, 19px); letter-spacing: .06em; }
+  .top > .logo .i { width: 21px; height: 21px; }
+  .who { gap: 5px; flex: 0 0 auto; }
+  .coins { gap: 5px; padding: 5px 8px; font-size: 12px; }
+  .coins .i { width: 16px; height: 16px; }
+  #logout { padding: 6px 3px; }
+  nav { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1px; padding: 5px max(5px, env(safe-area-inset-left, 0px)) calc(5px + env(safe-area-inset-bottom, 0px)); }
+  nav button { min-width: 0; min-height: 52px; padding: 5px 1px; gap: 2px; font-size: 9px; line-height: 1.1; letter-spacing: 0; }
+  nav button .i { width: 19px; height: 19px; }
+  nav button span { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  main { padding-top: 16px; }
+  .hero { padding: 19px 16px; gap: 16px; border-radius: 14px; }
+  .hero h1 { font-size: clamp(39px, 12vw, 58px); }
+  .stats { gap: 8px; }
+  .stat { padding: 9px; gap: 8px; }
+  .stat .i { width: 21px; height: 21px; }
+  .stat b { font-size: 22px; }
+  .shop { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .pk { padding: 14px 9px 11px; gap: 9px; border-radius: 12px; }
+  .pk h3 { font-size: clamp(17px, 5vw, 23px); text-align: center; }
+  .acts { gap: 5px; }
+  .acts .btn { min-width: 0; padding: 9px 5px; font-size: 10px; }
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 9px; }
+  .cbtn, .pickc { min-width: 0; }
+  .sec { gap: 8px; margin: 25px 0 12px; }
+  .sec h2 { font-size: 23px; }
+  .toolbar { gap: 7px; }
+  .search { flex-basis: 100%; min-width: 0; }
+  .toolbar select { flex: 1 1 130px; width: 100%; min-width: 0; }
+  .week { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+  .day { padding: 12px 4px 10px; }
+  .day .i { width: 27px; height: 27px; }
+  .day b { font-size: 23px; }
+  .duo { gap: 12px; margin-top: 16px; }
+  .panel { padding: 13px; }
+  .panel h3 { font-size: 22px; }
+  .achs { grid-template-columns: minmax(0, 1fr); }
+  .rrow { grid-template-columns: 25px 27px minmax(0, 1fr) auto; gap: 7px; padding: 9px; }
+  .rrow .rv { min-width: 0; font-size: 11px; }
+  .tbw { max-width: 100%; }
+  table.pl { min-width: 540px; }
+  .form { grid-template-columns: minmax(0, 1fr); gap: 0 10px; }
+  .form .full { grid-column: auto; }
+  .cmds, .evgrid { grid-template-columns: minmax(0, 1fr); }
+  .evtools { grid-template-columns: minmax(0, 1fr); }
+  .mbox { padding: 17px; max-height: calc(100dvh - 24px); overflow-y: auto; }
+  .mbox.cd { gap: 12px; }
+  .stage { padding: calc(16px + env(safe-area-inset-top, 0px)) 10px calc(24px + env(safe-area-inset-bottom, 0px)); }
+  .stage h2 { font-size: clamp(24px, 7vw, 34px); text-align: center; }
+  .hand { gap: 14px 9px; }
+  .flip { width: min(42vw, 155px); }
+  .hint { font-size: 12px; flex-wrap: wrap; justify-content: center; text-align: center; }
+  .evbar { left: 8px; max-width: calc(100vw - 16px); }
+}
+@media (max-width: 390px) {
+  .top > .logo { font-size: 14px; gap: 4px; }
+  .top > .logo .i { width: 18px; height: 18px; }
+  .coins { font-size: 11px; padding: 4px 6px; }
+  nav button { font-size: 8px; }
+  .week { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (hover: none) {
+  .pk:hover { transform: none; }
+  .btn:hover { transform: none; }
+}
