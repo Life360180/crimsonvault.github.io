@@ -92,6 +92,41 @@
     async pushConfig(key,value){const {error}=await CL.from('config').upsert({key,value,updated_at:new Date().toISOString()});if(error)throw error;return true},
     async bumpDrop(k){const {error}=await CL.rpc('bump_drop',{k});if(error)toast('Could not send: '+error.message,'alert-circle-outline')},
     async listProfiles(col){const {data,error}=await CL.from('profiles').select('id,name,val,uniq,opened,best,bid').order(col,{ascending:false}).limit(100);if(error)throw error;return data||[]},
-    async sendInbox(userId,msg){const {error}=await CL.rpc('admin_send_inbox',{target_user_id:userId,message:msg});return error?error.message:''}};
+    async sendInbox(userId,msg){const {error}=await CL.rpc('admin_send_inbox',{target_user_id:userId,message:msg});return error?error.message:''},
+    async listCommunity(){
+      const {data:posts,error}=await CL.from('community_posts').select('id,user_id,card_id,caption,created_at').order('created_at',{ascending:false}).limit(40);
+      if(error)throw error;
+      const ids=(posts||[]).map(p=>p.id),users=[...new Set((posts||[]).map(p=>p.user_id))];
+      if(!ids.length)return [];
+      const [pr,lr,cr]=await Promise.all([
+        CL.from('profiles').select('id,name').in('id',users),
+        CL.from('community_likes').select('post_id,user_id').in('post_id',ids),
+        CL.from('community_comments').select('id,post_id,user_id,body,created_at').in('post_id',ids).order('created_at',{ascending:true})
+      ]);
+      if(pr.error)throw pr.error;if(lr.error)throw lr.error;if(cr.error)throw cr.error;
+      const names=Object.fromEntries((pr.data||[]).map(x=>[x.id,x.name]));
+      const cUsers=[...new Set((cr.data||[]).map(x=>x.user_id))].filter(x=>!names[x]);
+      if(cUsers.length){const more=await CL.from('profiles').select('id,name').in('id',cUsers);if(more.error)throw more.error;(more.data||[]).forEach(x=>names[x.id]=x.name)}
+      return (posts||[]).map(p=>({ ...p, author:names[p.user_id]||'Player',
+        likes:(lr.data||[]).filter(x=>x.post_id===p.id).length,
+        liked:(lr.data||[]).some(x=>x.post_id===p.id&&x.user_id===uid),
+        comments:(cr.data||[]).filter(x=>x.post_id===p.id).map(x=>({...x,author:names[x.user_id]||'Player',mine:x.user_id===uid}))}));
+    },
+    async createCommunityPost(cardId,caption){
+      const {data,error}=await CL.from('community_posts').insert({user_id:uid,card_id:cardId,caption}).select('id').single();
+      if(error)throw error;return data;
+    },
+    async toggleCommunityLike(postId,liked){
+      const q=liked?CL.from('community_likes').delete().eq('post_id',postId).eq('user_id',uid):CL.from('community_likes').insert({post_id:postId,user_id:uid});
+      const {error}=await q;if(error)throw error;
+    },
+    async addCommunityComment(postId,body){
+      const {error}=await CL.from('community_comments').insert({post_id:postId,user_id:uid,body});
+      if(error)throw error;
+    },
+    async deleteCommunityPost(postId){
+      const {error}=await CL.from('community_posts').delete().eq('id',postId);if(error)throw error;
+    }
+  };
   loadLib().then(()=>{CL=window.supabase.createClient(CFG.url,CFG.anonKey,{auth:{persistSession:true,autoRefreshToken:true,storage:window.localStorage}});window.__sbResolve(API)},e=>{window.__sbResolve(null)});
 })();
