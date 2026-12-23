@@ -21,7 +21,7 @@ async function connect(name,pw){const {data:auth,error}=await client.auth.signIn
  if(events?.value&&typeof events.value==='object'){window.EVS=events.value}
  $('#accountName').textContent=profile.name;$('#loginPanel').hidden=true;$('#botPanel').hidden=false;refreshPacks();updateStats();
 }
-function refreshPacks(){const sel=$('#packType'),old=sel.value;sel.innerHTML='';Object.keys(PACKS).forEach(t=>{const o=document.createElement('option');o.value=t;o.textContent=t+' · '+fmt(data.packs?.[t]||0)+' owned · '+fmt(packPrice(t))+' coins';sel.append(o)});if(old&&PACKS[old])sel.value=old;$('#start').disabled=!sel.value}
+function refreshPacks(){const sel=$('#packType'),old=sel.value;sel.innerHTML='';Object.keys(PACKS).forEach(t=>{if(PACKS[t].event&&!(data.packs?.[t]>0))return;const o=document.createElement('option');o.value=t;o.textContent=t+' · '+fmt(data.packs?.[t]||0)+' owned · '+fmt(packPrice(t))+' coins';sel.append(o)});if(old&&PACKS[old])sel.value=old;$('#start').disabled=!sel.value}
 async function saveAccount(){const {error}=await client.from('player_data').upsert({id:user.id,data,updated_at:new Date().toISOString()});if(error)throw error;
  const all={};for(const [id,count] of Object.entries(data.inv||{}))all[id]=count;for(const [id,count] of Object.entries(data.printed||{}))all[id]=(all[id]||0)+count;
  let val=0,best=-1,bid=0;for(const [id0,count] of Object.entries(all)){const id=+id0,ri=cardRar(id);val+=RARS[ri].sell*count;if(ri>best||(ri===best&&id<bid)){best=ri;bid=id}}
