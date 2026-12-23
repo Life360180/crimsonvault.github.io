@@ -827,3 +827,79 @@ header.top .header-sub b{color:#9b2736!important;padding:0 3px!important}
   header.top .header-kicker{font-size:11px!important;letter-spacing:.08em!important}
   header.top .header-sub{font-size:7px!important;letter-spacing:.05em!important}
 }
+
+/* AUTHORITATIVE HEADER LAYOUT: drawer button + centered filler + wallet.
+   This final block overrides legacy inline-navigation layouts above. */
+html body header.top{
+  display:grid!important;
+  grid-template-columns:max-content 42px minmax(0,1fr) max-content!important;
+  grid-template-rows:auto!important;
+  align-items:center!important;
+  column-gap:12px!important;
+  row-gap:0!important;
+  width:100%!important;
+  min-width:0!important;
+  overflow:visible!important;
+  box-sizing:border-box!important;
+}
+html body header.top>.logo{
+  grid-column:1!important;grid-row:1!important;
+  min-width:0!important;max-width:100%!important;
+  white-space:nowrap!important;
+}
+html body header.top>#navToggle{
+  grid-column:2!important;grid-row:1!important;
+  display:inline-flex!important;
+  width:42px!important;height:42px!important;
+  min-width:42px!important;
+  visibility:visible!important;
+}
+html body header.top>.header-center{
+  grid-column:3!important;grid-row:1!important;
+  display:flex!important;min-width:0!important;width:100%!important;
+}
+html body header.top>.who{
+  grid-column:4!important;grid-row:1!important;
+  display:flex!important;
+  width:max-content!important;min-width:0!important;max-width:none!important;
+  margin:0!important;overflow:visible!important;
+  justify-self:end!important;
+}
+html body header.top>.who>.coins{
+  display:inline-flex!important;
+  width:max-content!important;min-width:max-content!important;max-width:none!important;
+  overflow:visible!important;white-space:nowrap!important;
+}
+html body header.top>.who>.coins>#coinBox{
+  display:inline-block!important;visibility:visible!important;opacity:1!important;
+  width:max-content!important;max-width:none!important;overflow:visible!important;
+  white-space:nowrap!important;
+}
+html body header.top>nav#nav{
+  position:fixed!important;
+  display:flex!important;flex-direction:column!important;
+}
+@media(max-width:760px){
+  html body header.top{
+    grid-template-columns:max-content 38px minmax(0,1fr) max-content!important;
+    column-gap:7px!important;
+    padding:9px 0!important;
+  }
+  html body header.top>#navToggle{
+    width:38px!important;height:38px!important;min-width:38px!important;
+  }
+  html body header.top>.logo{font-size:clamp(14px,4vw,19px)!important;gap:5px!important}
+  html body header.top>.logo .i{width:21px!important;height:21px!important}
+  html body header.top>.header-center{padding:0 2px!important}
+  html body header.top .header-kicker{font-size:clamp(9px,2.7vw,13px)!important;letter-spacing:.06em!important}
+  html body header.top .header-sub{font-size:7px!important;letter-spacing:0!important}
+  html body header.top>.who{gap:0!important}
+  html body header.top>.who>.coins{padding:5px 7px!important;gap:4px!important;font-size:11px!important}
+  html body header.top>.who>.av,
+  html body header.top>.who>#logout{display:none!important}
+}
+@media(max-width:380px){
+  html body header.top{column-gap:5px!important;grid-template-columns:max-content 36px minmax(0,1fr) max-content!important}
+  html body header.top>#navToggle{width:36px!important;min-width:36px!important;height:36px!important}
+  html body header.top .header-sub{display:none!important}
+}
