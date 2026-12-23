@@ -538,3 +538,44 @@
   header.top > .who .av,
   header.top > .who #logout { display: none !important; }
 }
+
+
+/* FINAL NAV LABEL OVERRIDE: icons and their text labels must both remain visible. */
+html body header.top > nav#nav > button > span {
+  display: inline-block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  position: static !important;
+  width: auto !important;
+  height: auto !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  clip: auto !important;
+  clip-path: none !important;
+  text-indent: 0 !important;
+  font-size: inherit !important;
+  line-height: 1.15 !important;
+  color: inherit !important;
+  white-space: nowrap !important;
+}
+@media (min-width: 761px) {
+  html body header.top > nav#nav > button {
+    flex-direction: column !important;
+    gap: 3px !important;
+    min-width: 0 !important;
+  }
+  html body header.top > nav#nav > button > span {
+    display: block !important;
+    font-size: clamp(8px, .85vw, 11px) !important;
+    text-align: center !important;
+  }
+}
+@media (max-width: 760px) {
+  html body header.top > nav#nav > button > span {
+    display: block !important;
+    font-size: 9px !important;
+    text-align: center !important;
+  }
+}
