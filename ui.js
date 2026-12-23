@@ -41,7 +41,7 @@ function packOdds(t){const P=PACKS[t];let w=P.w;
   return {bar:w.map((x,i)=>x?`<i style="width:${x/tot*100}%;background:${RARS[i].c}" title="${RARS[i].k} ${(x/tot*100).toFixed(1)}%"></i>`:'').join(''),
     best:top>=0?`<span>Best pull</span><b style="color:${RARS[top].c}">${RARS[top].k} ${pct<1?pct.toFixed(1):Math.round(pct)}%</b>`:''}}
 function vPacks(){
-  const d=D(),first=PK.find(t=>d.packs[t]>0),uniq=Object.keys(d.inv).length;
+  const d=D(),first=PK.find(t=>packVisible(t)&&d.packs[t]>0),uniq=Object.keys(d.inv).length;
   $('#view').onclick=null;
   $('#view').innerHTML=`<section class="hero"><div><h1>Crack a pack.<br><em>Chase the legend.</em></h1><p>Open foil packs, pull from ${fmt(TOTALC())} cards across eight rarities, then sell, print or keep every one.</p>
     <div class="acts" style="max-width:420px"><button class="btn" id="hOpen" type="button" ${first?'':'disabled'}>${ic('cards-playing')}${first?'Open a '+first+' pack':'No packs to open'}</button><button class="btn ghost" id="hDaily" type="button">${ic('gift-outline')}Daily reward</button></div></div>
