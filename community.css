@@ -1059,3 +1059,10 @@ html body header.top>nav#nav{display:none!important}
   html body header.top{grid-template-columns:minmax(0,1fr) 38px max-content!important;gap:7px!important}
   html body header.top>#navToggle{width:38px!important;height:38px!important;min-width:38px!important}
 }
+
+
+/* REMOVE THE HAMBURGER BUTTON ENTIRELY */
+html body header.top>#navToggle{display:none!important}
+html body header.top{grid-template-columns:minmax(0,1fr) max-content!important}
+html body header.top>.logo{grid-column:1!important}
+html body header.top>.who{grid-column:2!important}
