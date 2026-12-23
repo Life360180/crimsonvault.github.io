@@ -4,7 +4,7 @@
   const CFG=window.SUPABASE_CONFIG;
   if(!CFG||!window.__sbResolve)return;
   const CDN='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';
-  let CL=null,uid=null,saveT=null,dirty=false,saving=null,chan=null,poll=null,cfgSeen={};
+  let CL=null,uid=null,saveT=null,dirty=false,saving=null,chan=null,poll=null,cfgSeen={},currentName='',banPoll=null;
   const emailOf=n=>n.trim().toLowerCase().replace(/ /g,'_')+'@crimsonvault.game';
   const NAME_RE=/^[a-z0-9_ ]{2,20}$/;
   const loadLib=()=>new Promise((ok,no)=>{if(window.supabase)return ok();const s=document.createElement('script');s.src=CDN;s.onload=ok;s.onerror=()=>no(new Error('Could not load Supabase'));document.head.appendChild(s)});
@@ -34,8 +34,51 @@
   async function drainInbox(){const {data}=await CL.from('inbox').select('id,msg').eq('user_id',uid).order('id');
     if(!data||!data.length)return;data.forEach(r=>applyMsg(r.msg));
     await CL.from('inbox').delete().in('id',data.map(r=>r.id));save();coinBar();toast('An admin updated your account','shield-star');if(view)render()}
+  /* ---- account bans ---- */
+  async function readActiveBan(){
+    const {data,error}=await CL.from('player_bans').select('kind,message,expires_at,created_at').eq('user_id',uid).maybeSingle();
+    if(error)throw error;
+    if(!data)return null;
+    if(data.expires_at&&new Date(data.expires_at).getTime()<=Date.now())return null;
+    return data;
+  }
+  function showBanScreen(ban){
+    window.CV_BAN_ACTIVE=true;
+    document.getElementById('auth').hidden=true;
+    document.getElementById('app').hidden=true;
+    let el=document.getElementById('cv-ban-screen');
+    if(!el){
+      el=document.createElement('section');el.id='cv-ban-screen';
+      el.innerHTML='<div class="cv-ban-card"><div class="cv-ban-mark">⛔</div><div class="cv-ban-kicker">CRIMSON VAULT ACCOUNT NOTICE</div><h1>Access restricted</h1><p class="cv-ban-type"></p><p class="cv-ban-message"></p><p class="cv-ban-expiry"></p><div class="cv-ban-foot">This screen will remain until the restriction is removed or expires.</div></div>';
+      document.body.appendChild(el);
+    }
+    el.querySelector('.cv-ban-type').textContent=ban.kind==='permanent'?'Permanent ban':ban.kind==='timeout'?'Account timeout':'Temporary ban';
+    el.querySelector('.cv-ban-message').textContent=ban.message||'Your account is currently restricted from Crimson Vault.';
+    el.querySelector('.cv-ban-expiry').textContent=ban.expires_at?'Ends: '+new Date(ban.expires_at).toLocaleString():'This restriction does not expire automatically.';
+    el.hidden=false;
+    if(!banPoll)banPoll=setInterval(async()=>{
+      if(!uid)return;
+      try{
+        const current=await readActiveBan();
+        if(!current){
+          clearInterval(banPoll);banPoll=null;window.CV_BAN_ACTIVE=false;el.hidden=true;
+          await enter(currentName,false);
+          if(window.CV_SHOW_APP)window.CV_SHOW_APP();
+        }else showBanScreen(current);
+      }catch(e){}
+    },10000);
+  }
+  const banStyle=document.createElement('style');
+  banStyle.textContent='#cv-ban-screen{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 0%,#5b101b 0%,#17070b 48%,#080507 100%);color:#fff;font-family:Inter,Arial,sans-serif}#cv-ban-screen[hidden]{display:none}.cv-ban-card{width:min(560px,100%);padding:clamp(26px,6vw,52px);text-align:center;border:1px solid #a72b3d;border-radius:22px;background:#10090c;box-shadow:0 25px 100px #000b}.cv-ban-mark{font-size:48px;margin-bottom:12px}.cv-ban-kicker{font-size:11px;letter-spacing:.2em;color:#ffb84d;font-weight:800}.cv-ban-card h1{font-size:clamp(32px,7vw,48px);margin:12px 0}.cv-ban-type{font-weight:800;color:#ff687b}.cv-ban-message{font-size:17px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}.cv-ban-expiry{color:#ffca72;font-size:14px}.cv-ban-foot{border-top:1px solid #ffffff20;padding-top:18px;margin-top:26px;color:#a99da0;font-size:12px}';
+  document.head.appendChild(banStyle);
   /* ---- session ---- */
   async function enter(name,isNew){
+    currentName=name;
+    const activeBan=await readActiveBan();
+    if(activeBan){showBanScreen(activeBan);return false;}
+    window.CV_BAN_ACTIVE=false;
+    const banEl=document.getElementById('cv-ban-screen');if(banEl)banEl.hidden=true;
+    if(banPoll){clearInterval(banPoll);banPoll=null;}
     const {data:ad}=await CL.from('admins').select('id').eq('id',uid).maybeSingle();IS_ADMIN=!!ad;
     let {data:row}=await CL.from('player_data').select('data').eq('id',uid).maybeSingle();
     const cfg=await loadConfig();
@@ -92,6 +135,16 @@
     async pushConfig(key,value){const {error}=await CL.from('config').upsert({key,value,updated_at:new Date().toISOString()});if(error)throw error;return true},
     async bumpDrop(k){const {error}=await CL.rpc('bump_drop',{k});if(error)toast('Could not send: '+error.message,'alert-circle-outline')},
     async listProfiles(col){const {data,error}=await CL.from('profiles').select('id,name,val,uniq,opened,best,bid').order(col,{ascending:false}).limit(100);if(error)throw error;return data||[]},
+    async listBans(){const {data,error}=await CL.from('player_bans').select('user_id,kind,message,expires_at,created_at').order('created_at',{ascending:false});if(error)throw error;return data||[]},
+    async setBan(userId,kind,duration,message){
+      if(userId===uid)return 'You cannot ban your own admin account.';
+      const {data:admin,error:ae}=await CL.from('admins').select('id').eq('id',userId).maybeSingle();
+      if(ae)return ae.message;if(admin)return 'Admin accounts cannot be banned.';
+      const expires_at=kind==='permanent'?null:new Date(Date.now()+duration*(kind==='timeout'?60000:3600000)).toISOString();
+      const {error}=await CL.from('player_bans').upsert({user_id:userId,kind,message:message||'Your account is currently restricted from Crimson Vault.',expires_at,created_by:uid,created_at:new Date().toISOString()});
+      return error?error.message:'';
+    },
+    async removeBan(userId){const {error}=await CL.from('player_bans').delete().eq('user_id',userId);return error?error.message:''},
     async sendInbox(userId,msg){const {error}=await CL.rpc('admin_send_inbox',{target_user_id:userId,message:msg});return error?error.message:''},
     async listMarketplace(){
       const {data,error}=await CL.rpc('market_rpc',{p_action:'list'});
