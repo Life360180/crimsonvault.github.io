@@ -985,3 +985,18 @@ html body #navScrim{display:none!important}
   html body header.top>nav#nav>button>span{font-size:9px!important}
   html body header.top>.who>.av,html body header.top>.who>#logout{display:none!important}
 }
+
+
+/* Hamburger quick-navigation drawer */
+.nav-toggle{display:grid!important;place-content:center;gap:5px;flex:none;width:42px;height:42px;padding:9px!important;border:1px solid var(--line2)!important;border-radius:11px;background:#170b0f!important;cursor:pointer}
+.nav-toggle span{display:block;width:21px;height:2px;border-radius:2px;background:#ffd36a;transition:transform .18s ease,opacity .18s ease}
+.nav-scrim{position:fixed;inset:0;z-index:900;background:rgba(0,0,0,.62);backdrop-filter:blur(2px)}
+.quick-sidebar{position:fixed;z-index:901;top:0;right:0;bottom:0;width:min(310px,86vw);padding:18px;background:linear-gradient(180deg,#190b10,#090507);border-left:1px solid #65303a;box-shadow:-18px 0 50px #0009;transform:translateX(105%);transition:transform .22s ease;overflow-y:auto;visibility:hidden}
+.quick-sidebar.open{transform:translateX(0);visibility:visible}
+.quick-sidebar-head{display:flex;align-items:center;justify-content:space-between;padding-bottom:16px;margin-bottom:12px;border-bottom:1px solid var(--line2);font-size:18px}
+.quick-sidebar-head button{width:34px;height:34px;border:1px solid var(--line2);border-radius:9px;background:#241017;color:#fff;font-size:25px;line-height:1;cursor:pointer}
+.quick-nav{display:grid;gap:8px}
+.quick-nav>button{display:flex;align-items:center;gap:13px;width:100%;padding:13px;border:1px solid var(--line2);border-radius:11px;background:#130a0d;color:var(--ink);color:#f7e9eb;text-align:left;font:600 14px Inter,sans-serif;cursor:pointer}
+.quick-nav>button .i{width:20px;height:20px;color:#ffd36a;flex:none}
+.quick-nav>button:hover,.quick-nav>button:focus-visible{border-color:#b46b48;background:#251017}
+@media(min-width:761px){.nav-toggle{margin-left:2px}}
