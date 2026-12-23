@@ -6,12 +6,12 @@ let admTab='cmd',cmdQ='',cmdShown=120,editCard=-1;
 function vAdmin(){
   if(SB_ON?!IS_ADMIN:sessionStorageGet('cv.admin')!=='1'){sessionStorageSet('cv.admin','0');go('packs');return}
   $('#view').onclick=null;
-  const tabs=[['cmd','Commands','console-line'],['ply','Players','account-group'],['inv','Inventory','cards-playing'],['set','Settings','tune-variant'],['cc','Custom cards','cards-playing'],['cp','Custom packs','package-variant'],['ev','Events','lightning-bolt'],['tools','Server tools','shield-star']];
+  const tabs=[['cmd','Commands','console-line'],['ply','Players','account-group'],['inv','Inventory','cards-playing'],['set','Settings','tune-variant'],['cc','Custom cards','cards-playing'],['cp','Custom packs','package-variant'],['ev','Events','lightning-bolt'],['tools','Server tools','shield-star'],['logs','Admin logs','clipboard-text-clock']];
   $('#view').innerHTML=`${sec('Admin panel','Applies to your account')}<button class="btn ghost sm" id="lock" type="button" style="margin-bottom:14px">${ic('lock')}Lock panel</button>
   <div class="tabs2 wide" id="at">${tabs.map(t=>`<button data-t="${t[0]}" type="button" class="${admTab===t[0]?'on':''}">${ic(t[2])}${t[1]}</button>`).join('')}</div><div id="ab" style="margin-top:18px"></div>`;
   $('#at').onclick=e=>{const b=e.target.closest('button');if(b){admTab=b.dataset.t;vAdmin()}};
   $('#lock').onclick=()=>{sessionStorageSet('cv.admin','0');go('packs')};
-  ({cmd:aCmd,ply:aPly,inv:aAdminInventory,set:aSet,cc:aCards,cp:aPacks,ev:aEvents,tools:aServerTools})[admTab]($('#ab'))}
+  ({cmd:aCmd,ply:aPly,inv:aAdminInventory,set:aSet,cc:aCards,cp:aPacks,ev:aEvents,tools:aServerTools,logs:aAuditLogs})[admTab]($('#ab'))}
 /* ---- commands ---- */
 function aCmd(el){
   el.innerHTML=`<p class="muted">${fmt(CMDS.length)} commands. They apply to your own account.</p>
@@ -227,4 +227,36 @@ function aServerTools(el){
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(summary).then(()=>log.textContent='Server summary copied.').catch(()=>log.textContent=summary);else log.textContent=summary;
   };
   refresh();
+}
+
+
+/* ---- permanent admin audit trail ---- */
+function aAuditLogs(el){
+  el.innerHTML='<div class="bar" style="justify-content:space-between;align-items:center"><div><h3 style="margin:0">Admin activity log</h3><p class="muted tiny" style="margin:4px 0 0">Server-recorded actions from every admin account.</p></div><button class="btn ghost sm" id="auditRefresh" type="button">Refresh</button></div><input id="auditSearch" style="width:100%;margin:12px 0" placeholder="Search admin, action, player or details"><div id="auditRows" class="log">Loading audit history...</div><p class="muted tiny">Newest actions appear first. Logs are stored in Supabase and are only readable by admins.</p>';
+  const rows=el.querySelector('#auditRows'),search=el.querySelector('#auditSearch'),refresh=el.querySelector('#auditRefresh');
+  let entries=[];
+  const render=()=>{
+    const q=search.value.trim().toLowerCase();
+    const shown=entries.filter(x=>[x.actor_name,x.action,x.target,JSON.stringify(x.details||{})].join(' ').toLowerCase().includes(q));
+    rows.replaceChildren();
+    if(!shown.length){rows.textContent=entries.length?'No matching activity.':'No admin activity recorded yet.';return}
+    shown.forEach(x=>{
+      const item=document.createElement('div');item.className='cmd';item.style.cssText='display:block;margin:0 0 10px;padding:12px;border-bottom:1px solid #ffffff18';
+      const top=document.createElement('div');top.style.cssText='display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap';
+      const who=document.createElement('b');who.textContent=x.actor_name||'Admin';
+      const when=document.createElement('span');when.className='muted tiny';when.textContent=x.created_at?new Date(x.created_at).toLocaleString():'Unknown time';
+      top.append(who,when);
+      const action=document.createElement('div');action.style.cssText='margin-top:6px;font-weight:700';action.textContent=x.action||'Admin action';
+      const target=document.createElement('div');target.className='muted tiny';target.textContent=x.target?'Target: '+x.target:'Global action';
+      const details=document.createElement('div');details.className='muted tiny';details.style.cssText='margin-top:5px;overflow-wrap:anywhere';details.textContent=Object.keys(x.details||{}).length?JSON.stringify(x.details):'';
+      item.append(top,action,target,details);rows.append(item);
+    });
+  };
+  const load=async()=>{
+    refresh.disabled=true;rows.textContent='Loading audit history...';
+    try{entries=await SB.listAudit(300);render()}
+    catch(e){rows.textContent='Could not load admin logs: '+(e.message||e)}
+    finally{refresh.disabled=false}
+  };
+  refresh.onclick=load;search.oninput=render;load();
 }
