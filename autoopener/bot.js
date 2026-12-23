@@ -7,7 +7,7 @@ function wait(ms){return new Promise(r=>setTimeout(r,ms))}
 function say(s){$('#status').textContent=s}
 function updateStats(){$('#coins').textContent=fmt(data?.coins);$('#opened').textContent=fmt(runStats.opened);$('#profit').textContent=(runStats.profit>=0?'+':'')+fmt(runStats.profit);$('#profit').style.color=runStats.profit>=0?'#72d89a':'#ff8293'}
 function cardValue(id){return sellValue(id)}
-function feedCard(id,earned,profit){const ri=cardRar(id),r=RARS[ri],el=document.createElement('div');el.className='pull';el.innerHTML='<div class="orb" style="--rar:'+r.c+'">✦</div><div><strong></strong><small></small></div><div class="value"></div>';el.querySelector('strong').textContent=cardName(id);el.querySelector('small').textContent=r.k+' · #'+(id+1);el.querySelector('.value').textContent=(earned?'+':'')+fmt(earned)+' coins';$('#feed').prepend(el)}
+function feedCard(id,value,sold){const ri=cardRar(id),r=RARS[ri],el=document.createElement('div');el.className='pull';el.innerHTML='<div class="orb" style="--rar:'+r.c+'">✦</div><div><strong></strong><small></small></div><div class="value"></div>';el.querySelector('strong').textContent=cardName(id);el.querySelector('small').textContent=r.k+' · #'+(id+1);el.querySelector('.value').textContent=(sold?'+':'Est. ')+fmt(value)+(sold?' coins':' value');$('#feed').prepend(el)}
 async function connect(name,pw){const {data:auth,error}=await client.auth.signInWithPassword({email:emailOf(name),password:pw});if(error)throw new Error('Wrong username or password.');user=auth.user;
  const [{data:profile,error:pe},{data:row,error:de},{data:cfg,error:ce}]=await Promise.all([
  client.from('profiles').select('name').eq('id',user.id).single(),
@@ -40,7 +40,7 @@ async function run(){if(running)return;const type=$('#packType').value,count=Mat
    for(const id of pulls){const value=cardValue(id);packValue+=value;data.stats=data.stats||{best:0};data.stats.best=Math.max(data.stats.best||0,cardRar(id));
     if(mode==='sell'){data.coins=(data.coins||0)+value;data.sold=(data.sold||0)+1;earned+=value}
     else addCard(id,1);
-    feedCard(id,mode==='sell'?value:0,0);
+    feedCard(id,value,mode==='sell');
    }
    runStats.opened++;runStats.profit+=packValue-packPrice(type);updateStats();
    $('#progressBar').style.width=(runStats.opened/goal*100)+'%';
