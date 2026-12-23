@@ -38,7 +38,7 @@ async function connect(name,pw){const {data:auth,error}=await client.auth.signIn
  if(events?.value&&typeof events.value==='object'){window.EVS=events.value}
  $('#accountName').textContent=profile.name;$('#loginPanel').hidden=true;$('#botPanel').hidden=false;refreshPacks();updateStats();
 }
-function refreshPacks(){const sel=$('#packType'),old=sel.value;sel.innerHTML='';Object.keys(PACKS).forEach(t=>{if(PACKS[t].event&&!(data.packs?.[t]>0))return;const o=document.createElement('option');o.value=t;o.textContent=t+' · '+fmt(data.packs?.[t]||0)+' owned · '+fmt(packPrice(t))+' coins';sel.append(o)});if(old&&PACKS[old])sel.value=old;$('#start').disabled=!sel.value}
+function refreshPacks(){const sel=$('#packType'),old=sel.value;sel.innerHTML='';Object.keys(PACKS).forEach(t=>{if(PACKS[t].event&&!(data.packs?.[t]>0))return;const o=document.createElement('option');o.value=t;o.textContent=t+' · '+fmt(data.packs?.[t]||0)+' owned · '+fmt(packPrice(t))+' coins';sel.append(o)});if(old&&PACKS[old])sel.value=old;if(!sel.value&&sel.options.length)sel.selectedIndex=0;$('#start').disabled=sel.options.length===0}
 async function saveAccount(){const {error}=await client.from('player_data').upsert({id:user.id,data,updated_at:new Date().toISOString()});if(error)throw error;
  const all={};for(const [id,count] of Object.entries(data.inv||{}))all[id]=count;for(const [id,count] of Object.entries(data.printed||{}))all[id]=(all[id]||0)+count;
  let val=0,best=-1,bid=0;for(const [id0,count] of Object.entries(all)){const id=+id0,ri=cardRar(id);val+=RARS[ri].sell*count;if(ri>best||(ri===best&&id<bid)){best=ri;bid=id}}
@@ -76,7 +76,7 @@ async function run(){if(running)return;const type=$('#packType').value,limit=$('
 async function boot(){if(!config?.url||!config?.anonKey){$('#loginError').textContent='Supabase configuration is missing.';return}
  const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm');client=createClient(config.url,config.anonKey);
  $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();$('#loginError').textContent='';const b=e.submitter;b.disabled=true;try{await connect($('#username').value,$('#password').value)}catch(err){$('#loginError').textContent=err.message||'Could not connect.';await client.auth.signOut()}finally{b.disabled=false}});
- $('#start').onclick=run;$('#stop').onclick=()=>{running=false;say('Stopping after the current pack…')};$('#clear').onclick=()=>{$('#feed').innerHTML='<div class="empty">Feed cleared. Your account history is unchanged.</div>'};
+ $('#start').type='button';$('#start').onclick=async()=>{if(running)return;$('#start').disabled=true;say('Starting bot…');try{await run()}catch(err){console.error(err);say('Could not start: '+(err?.message||String(err)));running=false;$('#start').disabled=false;$('#stop').disabled=true}};$('#stop').type='button';$('#stop').onclick=()=>{running=false;say('Stopping after the current pack…')};$('#clear').onclick=()=>{$('#feed').innerHTML='<div class="empty">Feed cleared. Your account history is unchanged.</div>'};
  $('#logout').onclick=async()=>{running=false;await client.auth.signOut();location.reload()};
 }
 boot().catch(e=>{$('#loginError').textContent=e.message||'Could not load the bot.'});
