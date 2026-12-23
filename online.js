@@ -6,7 +6,7 @@ function aPlyOnline(el){
     const banMap=new Map(active.map(b=>[b.user_id,b]));
     const packOpts=PK.map(p=>'<option>'+p+'</option>').join('');
     const playerOpts=rows.map(r=>'<option value="'+r.id+'" '+(r.id===ME.key?'selected':'')+'>'+esc(r.name)+'</option>').join('');
-    el.innerHTML=`<p class="muted">Manage player accounts. Bans are checked when a player signs in and while they are online. Admin accounts are protected.</p>
+    el.innerHTML=`<p class="muted">Manage player accounts. Bans are checked at sign-in and while online. Admin accounts are protected.</p>
     <div class="tbw"><table class="pl"><thead><tr><th>Player</th><th>Collection value</th><th>Unique</th><th>Packs opened</th><th>Status</th></tr></thead><tbody>${rows.map(r=>{const b=banMap.get(r.id);return `<tr><td>${esc(r.name)}${r.id===ME.key?' (you)':''}</td><td>${fmt(r.val||0)}</td><td>${fmt(r.uniq||0)}</td><td>${fmt(r.opened||0)}</td><td>${b?'<b style="color:#ff687b">'+(b.kind==='permanent'?'Permanent':b.kind==='timeout'?'Timeout':'Temp ban')+'</b>':'<span class="muted">Active</span>'}</td></tr>`}).join('')}</tbody></table></div>
     <h3 style="margin:24px 0 12px">Player actions</h3>
     <div class="form"><div><label for="pp">Player</label><select id="pp">${playerOpts}</select></div>
@@ -14,6 +14,10 @@ function aPlyOnline(el){
     <div><label for="pk">Pack</label><select id="pk">${packOpts}</select></div>
     <div><label for="pc">Card number</label><input id="pc" type="number" min="1" max="${TOTALC()}" value="1"></div></div>
     <div class="acts" style="flex-wrap:wrap"><button class="btn" data-a="coins" type="button">Give coins</button><button class="btn" data-a="take" type="button">Take coins</button><button class="btn" data-a="pack" type="button">Give packs</button><button class="btn" data-a="card" type="button">Give card copies</button><button class="btn ghost" data-a="reset" type="button">Reset account</button></div>
+    <h3 style="margin:26px 0 12px">Player inventory</h3>
+    <p class="muted tiny">Inspect cards, printed cards, packs and coins. Transfer items to your admin inventory, or sell card copies to the player for their normal sell value.</p>
+    <button class="btn" data-inv-load type="button">View selected player's inventory</button>
+    <div id="inventoryPanel" style="margin-top:14px"><p class="muted">Choose a player, then load their inventory.</p></div>
     <h3 style="margin:26px 0 12px">Ban player</h3>
     <div class="form">
       <div><label for="banType">Restriction type</label><select id="banType"><option value="temporary">Temporary ban</option><option value="permanent">Permanent ban</option><option value="timeout">Timeout</option></select></div>
@@ -25,7 +29,39 @@ function aPlyOnline(el){
     <div id="banList">${active.length?active.map(b=>{const p=rows.find(x=>x.id===b.user_id);return `<div class="cmd"><div><b>${esc(p?p.name:'Unknown player')}</b><div class="muted tiny">${b.kind==='permanent'?'Permanent ban':b.kind==='timeout'?'Timeout':'Temporary ban'} · ${b.expires_at?'Ends '+new Date(b.expires_at).toLocaleString():'No expiry'}<br>${esc(b.message||'')}</div></div><button class="btn ghost" data-unban="${b.user_id}" type="button">Unban</button></div>`}).join(''):'<p class="muted">No active bans.</p>'}</div>
     <div class="log" id="log">Choose a player and an action.</div>`;
     const L=t=>{const x=el.querySelector('#log');if(x)x.textContent=t};
-    el.onclick=async e=>{const b=e.target.closest('button[data-a]');if(!b)return;
+    const loadInventory=async()=>{
+      const target=el.querySelector('#pp').value,panel=el.querySelector('#inventoryPanel');
+      panel.innerHTML='<p class="muted">Loading inventory...</p>';
+      try{
+        const result=await SB.adminInventory('view',target),d=result.data||{},inv=d.inv||{},printed=d.printed||{},packs=d.packs||{};
+        let html=`<div class="cmd"><b>${esc(result.name||'Player')} — Inventory</b><span class="muted">${fmt(d.coins||0)} coins · ${fmt(Object.values(inv).reduce((a,n)=>a+(+n||0),0)+Object.values(printed).reduce((a,n)=>a+(+n||0),0))} cards</span></div>`;
+        const cardRows=(map,type,label)=>Object.entries(map).filter(([id,n])=>(+n||0)>0).sort((a,b)=>+a[0]-+b[0]).map(([id,n])=>{
+          const num=+id,name=cardName(num),rar=RARS[cardRar(num)].k,price=sellValue(num);
+          return `<div class="cmd"><div style="min-width:0"><b>${esc(name)}</b><div class="muted tiny">${esc(rar)} · #${num+1} · ${fmt(n)} cop${+n===1?'y':'ies'} · Sell value ${fmt(price)} each · ${label}</div></div><div class="acts" style="flex-wrap:wrap"><button class="btn ghost" data-inv-action="transfer_card" data-type="${type}" data-item="${num}" data-count="${n}" type="button">Send to me</button><button class="btn ghost" data-inv-action="sell_card" data-type="${type}" data-item="${num}" data-count="${n}" data-price="${price}" type="button">Sell for ${fmt(price)}</button></div></div>`;
+        }).join('');
+        const normal=cardRows(inv,'inv','Inventory'),prints=cardRows(printed,'printed','Printed');
+        html+='<h4>Cards</h4>'+(normal||'<p class="muted tiny">No regular cards.</p>')+'<h4 style="margin-top:16px">Printed cards</h4>'+(prints||'<p class="muted tiny">No printed cards.</p>');
+        html+='<h4 style="margin-top:16px">Packs</h4>';
+        const packRows=Object.entries(packs).filter(([k,n])=>(+n||0)>0).map(([k,n])=>`<div class="cmd"><div><b>${esc(k)}</b><div class="muted tiny">${fmt(n)} pack(s)</div></div><button class="btn ghost" data-inv-action="transfer_pack" data-item="${esc(k)}" data-count="${n}" type="button">Send to me</button></div>`).join('');
+        html+=packRows||'<p class="muted tiny">No packs.</p>';
+        panel.innerHTML=html;
+      }catch(err){panel.innerHTML='<p class="err">Could not load inventory: '+esc(err&&err.message||'unknown error')+'</p>'}
+    };
+    el.onclick=async e=>{
+      const invBtn=e.target.closest('button[data-inv-load],button[data-inv-action]');
+      if(invBtn){
+        if(invBtn.hasAttribute('data-inv-load')){await loadInventory();return}
+        const action=invBtn.dataset.invAction,target=el.querySelector('#pp').value,item=invBtn.dataset.item,type=invBtn.dataset.type||null,count=Math.max(1,parseInt(invBtn.dataset.count)||1),price=Math.max(0,parseInt(invBtn.dataset.price)||0);
+        const amountRaw=prompt('How many? (1–'+count+')',String(count));if(amountRaw===null)return;
+        const amount=Math.max(1,Math.min(count,parseInt(amountRaw)||0));if(!amount)return;
+        const label=action==='transfer_pack'?'transfer pack(s) to your account':action==='transfer_card'?'transfer card copies to your account':'sell card copies to the player';
+        if(!confirm('Confirm '+label+'?'))return;
+        invBtn.disabled=true;
+        try{await SB.adminInventory(action,target,type,item,amount,price);L('Inventory updated successfully.');await loadInventory()}
+        catch(err){L('Inventory action failed: '+(err&&err.message||err));invBtn.disabled=false}
+        return;
+      }
+      const b=e.target.closest('button[data-a]');if(!b)return;
       const target=el.querySelector('#pp').value,name=el.querySelector('#pp').selectedOptions[0].textContent,n=Math.max(1,parseInt(el.querySelector('#pn').value)||1),a=b.dataset.a;let msg;
       if(a==='coins')msg={t:'coins',n};else if(a==='take')msg={t:'coins',n:-n};
       else if(a==='pack')msg={t:'pack',p:el.querySelector('#pk').value,n};
