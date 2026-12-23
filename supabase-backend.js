@@ -126,6 +126,9 @@
     },
     async deleteCommunityPost(postId){
       const {error}=await CL.from('community_posts').delete().eq('id',postId);if(error)throw error;
+    },
+    async deleteCommunityComment(commentId){
+      const {error}=await CL.from('community_comments').delete().eq('id',commentId).eq('user_id',uid);if(error)throw error;
     }
   };
   loadLib().then(()=>{CL=window.supabase.createClient(CFG.url,CFG.anonKey,{auth:{persistSession:true,autoRefreshToken:true,storage:window.localStorage}});window.__sbResolve(API)},e=>{window.__sbResolve(null)});
