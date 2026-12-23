@@ -151,6 +151,18 @@
     async pushConfig(key,value){const {error}=await CL.from('config').upsert({key,value,updated_at:new Date().toISOString()});if(error)throw error;return true},
     async bumpDrop(k){const {error}=await CL.rpc('bump_drop',{k});if(error)toast('Could not send: '+error.message,'alert-circle-outline')},
     async listProfiles(col){const {data,error}=await CL.from('profiles').select('id,name,val,uniq,opened,best,bid').order(col,{ascending:false}).limit(100);if(error)throw error;return data||[]},
+    async adminOverview(){
+      if(!IS_ADMIN)throw new Error('Admin access required.');
+      const [countRes,topRes,recentRes,bansRes]=await Promise.all([
+        CL.from('profiles').select('id',{count:'exact',head:true}),
+        CL.from('profiles').select('id,name,val,uniq,opened,updated_at').order('val',{ascending:false}).limit(8),
+        CL.from('profiles').select('id,name,val,uniq,opened,updated_at').order('updated_at',{ascending:false}).limit(8),
+        CL.from('player_bans').select('user_id,kind,expires_at')
+      ]);
+      for(const r of [countRes,topRes,recentRes,bansRes])if(r.error)throw r.error;
+      const now=Date.now(),bans=(bansRes.data||[]).filter(x=>!x.expires_at||new Date(x.expires_at).getTime()>now);
+      return {players:countRes.count||0,activeBans:bans.length,top:topRes.data||[],recent:recentRes.data||[]};
+    },
     async listBans(){const {data,error}=await CL.from('player_bans').select('user_id,kind,message,expires_at,created_at').order('created_at',{ascending:false});if(error)throw error;return data||[]},
     async setBan(userId,kind,duration,message){
       if(userId===uid)return 'You cannot ban your own admin account.';
