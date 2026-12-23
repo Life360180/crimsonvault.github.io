@@ -120,7 +120,7 @@ boot();
 function aServerTools(el){
   el.innerHTML=`
     <div class="bar" style="justify-content:space-between;align-items:center;margin-bottom:14px">
-      <div><h3 style="margin:0">Live server overview</h3><p class="muted tiny" style="margin:4px 0 0">Live data from Crimson Vault's database.</p></div>
+      <div><h3 style="margin:0">Crimson Vault command center</h3><p class="muted tiny" style="margin:4px 0 0">Global controls, live stats and admin utilities.</p></div>
       <button class="btn ghost sm" id="cvRefresh" type="button">${ic('refresh')}Refresh</button>
     </div>
     <div class="stats">
@@ -128,15 +128,33 @@ function aServerTools(el){
       <div class="stat"><div><b id="cvBans">—</b><span>Active bans</span></div></div>
       <div class="stat"><div><b id="cvTop">—</b><span>Top collection value</span></div></div>
     </div>
-    <div class="grid" style="margin:18px 0">
-      <button class="btn ghost" id="cvPlayersBtn" type="button">${ic('account-group')}Manage players</button>
-      <button class="btn ghost" id="cvInventoryBtn" type="button">${ic('cards-playing')}Player inventories</button>
-      <button class="btn ghost" id="cvEventsBtn" type="button">${ic('lightning-bolt')}Manage events</button>
-      <button class="btn ghost" id="cvSettingsBtn" type="button">${ic('tune-variant')}Global settings</button>
+    <h3 style="margin:22px 0 10px">Admin quick launch</h3>
+    <div class="grid" style="margin:12px 0">
+      <button class="btn ghost" id="cvPlayersBtn" type="button">${ic('account-group')}Player manager</button>
+      <button class="btn ghost" id="cvInventoryBtn" type="button">${ic('cards-playing')}Inventory browser</button>
+      <button class="btn ghost" id="cvEventsBtn" type="button">${ic('lightning-bolt')}Event manager</button>
+      <button class="btn ghost" id="cvSettingsBtn" type="button">${ic('tune-variant')}Settings</button>
+      <button class="btn ghost" id="cvCommandsBtn" type="button">${ic('console')}Command console</button>
+      <button class="btn ghost" id="cvCardsBtn" type="button">${ic('cards')}Custom cards</button>
     </div>
     <div class="form">
       <div><h3 style="margin:0 0 10px">Top collectors</h3><div id="cvTopList" class="log">Loading...</div></div>
       <div><h3 style="margin:0 0 10px">Recently updated players</h3><div id="cvRecentList" class="log">Loading...</div></div>
+    </div>
+    <h3 style="margin:24px 0 10px">Global economy controls</h3>
+    <p class="muted tiny">These multipliers apply to every player after the new settings sync.</p>
+    <div class="form">
+      <div><label for="cvLuck">Pack luck boost (0–0.5)</label><input id="cvLuck" type="number" min="0" max="0.5" step="0.05"></div>
+      <div><label for="cvSell">Card sell multiplier (0–100)</label><input id="cvSell" type="number" min="0" max="100" step="0.1"></div>
+      <div><label for="cvPrice">Pack price multiplier (0–100)</label><input id="cvPrice" type="number" min="0" max="100" step="0.1"></div>
+      <div><label for="cvDaily">Daily reward multiplier (0–100)</label><input id="cvDaily" type="number" min="0" max="100" step="0.1"></div>
+      <div class="full acts"><button class="btn" id="cvSaveEconomy" type="button">Publish global economy settings</button><button class="btn ghost" id="cvResetEconomy" type="button">Reset multipliers</button></div>
+    </div>
+    <h3 style="margin:24px 0 10px">Global player gift drop</h3>
+    <p class="muted tiny">Send the selected reward to every account through the existing global gift system. Players receive it when their account syncs.</p>
+    <div class="form">
+      <div><label for="cvGift">Gift type</label><select id="cvGift"><option value="gift">Obsidian pack</option><option value="shower">1,000 coins</option><option value="hacker">Hacker pack</option><option value="admincard">Admin card</option></select></div>
+      <div class="full"><button class="btn" id="cvSendGift" type="button">Send global gift</button></div>
     </div>
     <h3 style="margin:24px 0 10px">Global announcement</h3>
     <div class="form">
@@ -144,35 +162,46 @@ function aServerTools(el){
       <div><label for="cvNoticeType">Announcement style</label><select id="cvNoticeType"><option value="info">Info</option><option value="event">Event</option><option value="warning">Important</option></select></div>
       <div class="full acts"><button class="btn" id="cvPublish" type="button">Publish to everyone</button><button class="btn ghost" id="cvClear" type="button">Clear announcement</button></div>
     </div>
+    <h3 style="margin:24px 0 10px">Server activity snapshot</h3>
+    <div class="acts" style="flex-wrap:wrap"><button class="btn ghost" id="cvExport" type="button">Export leaderboard CSV</button><button class="btn ghost" id="cvCopy" type="button">Copy server summary</button></div>
     <div class="log" id="cvToolLog" style="margin-top:12px">Checking server...</div>`;
   const $in=s=>el.querySelector(s),log=$in('#cvToolLog');
   const goTab=t=>{admTab=t;vAdmin()};
-  $in('#cvPlayersBtn').onclick=()=>goTab('ply');
-  $in('#cvInventoryBtn').onclick=()=>goTab('inv');
-  $in('#cvEventsBtn').onclick=()=>goTab('ev');
-  $in('#cvSettingsBtn').onclick=()=>goTab('set');
+  for(const [id,t] of [['cvPlayersBtn','ply'],['cvInventoryBtn','inv'],['cvEventsBtn','ev'],['cvSettingsBtn','set'],['cvCommandsBtn','cmd'],['cvCardsBtn','cc']])$in('#'+id).onclick=()=>goTab(t);
   const safe=s=>clean(s||'Player').slice(0,32);
   const date=s=>s?new Date(s).toLocaleString():'—';
-  const drawRows=(items,mode)=>items.length?items.map((p,i)=>mode==='top'
-    ?(i+1)+'. '+safe(p.name)+' — '+fmt(p.val||0)+' value · '+fmt(p.uniq||0)+' unique'
-    :safe(p.name)+' — updated '+date(p.updated_at)).join('\n'):'No data yet.';
+  const drawRows=(items,mode)=>items.length?items.map((p,i)=>mode==='top'?(i+1)+'. '+safe(p.name)+' — '+fmt(p.val||0)+' value · '+fmt(p.uniq||0)+' unique':safe(p.name)+' — updated '+date(p.updated_at)).join('\\n'):'No data yet.';
+  let snapshot=null;
   async function refresh(){
     const b=$in('#cvRefresh');b.disabled=true;log.textContent='Loading live server data...';
     try{
-      const s=await SB.adminOverview();
-      $in('#cvPlayers').textContent=fmt(s.players);
-      $in('#cvBans').textContent=fmt(s.activeBans);
-      $in('#cvTop').textContent=s.top.length?fmt(s.top[0].val||0):'0';
-      $in('#cvTopList').textContent=drawRows(s.top,'top');
-      $in('#cvRecentList').textContent=drawRows(s.recent,'recent');
-      log.textContent='Server connected · data refreshed '+new Date().toLocaleTimeString();
+      snapshot=await SB.adminOverview();
+      $in('#cvPlayers').textContent=fmt(snapshot.players);$in('#cvBans').textContent=fmt(snapshot.activeBans);
+      $in('#cvTop').textContent=snapshot.top.length?fmt(snapshot.top[0].val||0):'0';
+      $in('#cvTopList').textContent=drawRows(snapshot.top,'top');$in('#cvRecentList').textContent=drawRows(snapshot.recent,'recent');
+      log.textContent='Server connected · refreshed '+new Date().toLocaleTimeString();
     }catch(e){log.textContent='Could not load server overview: '+(e.message||e)}
     finally{b.disabled=false}
   }
   $in('#cvRefresh').onclick=refresh;
-  const current=window.CV_ANNOUNCEMENT||null;
-  $in('#cvNotice').value=current&&current.message||'';
-  $in('#cvNoticeType').value=current&&current.type||'info';
+  const settings=Object.assign({luck:0,sellMult:1,priceMult:1,dailyMult:1},CUS.set||{});
+  $in('#cvLuck').value=settings.luck;$in('#cvSell').value=settings.sellMult;$in('#cvPrice').value=settings.priceMult;$in('#cvDaily').value=settings.dailyMult;
+  const number=(id,fallback,min,max)=>{const n=Number($in(id).value);return Number.isFinite(n)?Math.max(min,Math.min(max,n)):fallback};
+  $in('#cvSaveEconomy').onclick=async()=>{
+    const b=$in('#cvSaveEconomy');b.disabled=true;
+    const next={luck:number('#cvLuck',0,0,.5),sellMult:number('#cvSell',1,0,100),priceMult:number('#cvPrice',1,0,100),dailyMult:number('#cvDaily',1,0,100)};
+    try{await SB.pushConfig('custom',{cards:CUS.cards,packs:CUS.packs,set:next});CUS.set=next;log.textContent='Global economy settings published.'}
+    catch(e){log.textContent='Economy update failed: '+(e.message||e)}
+    finally{b.disabled=false}
+  };
+  $in('#cvResetEconomy').onclick=()=>{$in('#cvLuck').value=0;$in('#cvSell').value=1;$in('#cvPrice').value=1;$in('#cvDaily').value=1};
+  $in('#cvSendGift').onclick=async()=>{
+    const b=$in('#cvSendGift');if(!confirm('Send this reward to every player?'))return;b.disabled=true;
+    try{await SB.bumpDrop($in('#cvGift').value);log.textContent='Global gift queued. Players receive it when their account syncs.'}
+    catch(e){log.textContent='Gift failed: '+(e.message||e)}
+    finally{b.disabled=false}
+  };
+  const current=window.CV_ANNOUNCEMENT||null;$in('#cvNotice').value=current&&current.message||'';$in('#cvNoticeType').value=current&&current.type||'info';
   $in('#cvPublish').onclick=async()=>{
     const message=$in('#cvNotice').value.trim();if(!message){log.textContent='Enter an announcement first.';return}
     const b=$in('#cvPublish');b.disabled=true;
@@ -185,6 +214,17 @@ function aServerTools(el){
     try{await SB.pushConfig('announcement',{active:false,message:'',type:'info',updated_at:new Date().toISOString()});$in('#cvNotice').value='';log.textContent='Announcement cleared for everyone.'}
     catch(e){log.textContent='Clear failed: '+(e.message||e)}
     finally{b.disabled=false}
+  };
+  $in('#cvExport').onclick=()=>{
+    if(!snapshot)return log.textContent='Refresh server data first.';
+    const rows=[['Rank','Username','Collection value','Unique cards','Packs opened'],...snapshot.top.map((p,i)=>[i+1,p.name,p.val||0,p.uniq||0,p.opened||0])];
+    const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\\n');
+    const blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='crimson-vault-leaderboard.csv';a.click();URL.revokeObjectURL(url);log.textContent='Leaderboard CSV exported.';
+  };
+  $in('#cvCopy').onclick=()=>{
+    if(!snapshot)return log.textContent='Refresh server data first.';
+    const summary='Crimson Vault server summary\\nRegistered players: '+snapshot.players+'\\nActive bans: '+snapshot.activeBans+'\\nTop collector: '+(snapshot.top[0]?snapshot.top[0].name+' ('+snapshot.top[0].val+')':'None');
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(summary).then(()=>log.textContent='Server summary copied.').catch(()=>log.textContent=summary);else log.textContent=summary;
   };
   refresh();
 }
