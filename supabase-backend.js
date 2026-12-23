@@ -89,7 +89,7 @@
     applyConfig('events',cfg.events);applyConfig('custom',cfg.custom);
     cfgSeen=cfg;if(row&&!isNew)applyDrops(cfg.drops,false);
     subscribe();await drainInbox().catch(()=>{});
-    clearInterval(poll);poll=setInterval(async()=>{try{const c=await loadConfig();for(const k of ['events','custom','drops'])if(JSON.stringify(c[k])!==JSON.stringify(cfgSeen[k]))applyConfig(k,c[k]);cfgSeen=c;await drainInbox()}catch(e){}},20000)}
+    clearInterval(poll);poll=setInterval(async()=>{try{const ban=await readActiveBan();if(ban){showBanScreen(ban);return}const c=await loadConfig();for(const k of ['events','custom','drops'])if(JSON.stringify(c[k])!==JSON.stringify(cfgSeen[k]))applyConfig(k,c[k]);cfgSeen=c;await drainInbox()}catch(e){}},15000)}
   function subscribe(){unsub();
     chan=CL.channel('cv-'+uid)
       .on('postgres_changes',{event:'*',schema:'public',table:'config'},p=>{const r=p.new;if(r&&r.key){cfgSeen[r.key]=r.value;applyConfig(r.key,r.value)}})
