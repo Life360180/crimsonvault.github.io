@@ -86,7 +86,7 @@ const cus=id=>CUS.cards[id-N_CARDS]||{n:'Removed Card',i:'close',r:0,s:0,del:tru
 const TOTALC=()=>N_CARDS+CUS.cards.length;
 const sellValue=id=>{const c=id>=N_CARDS?cus(id):null,base=c&&c.s!==null&&c.s!==''&&c.s!==undefined?+c.s:RARS[cardRar(id)].sell;return Math.max(0,Math.round(base*CUS.set.sellMult*(typeof evMods==='function'?evMods().sell:1)))};
 const isOwnerPack=t=>String(t||'').trim().toLowerCase()==='owner pack';
-const packVisible=t=>{if(isOwnerPack(t)&&!IS_ADMIN)return false;const P=PACKS[t];return !!P&&(!P.event||(D().packs[t]||0)>0||(typeof evActive==='function'&&evActive(P.event)))};
+const packVisible=t=>{if(isOwnerPack(t)&&IS_ADMIN!==true)return false;const P=PACKS[t];return !!P&&(!P.event||(D().packs[t]||0)>0||(typeof evActive==='function'&&evActive(P.event)))};
 const packPrice=t=>Math.max(0,Math.round(PACKS[t].price*CUS.set.priceMult*(typeof evMods==='function'?evMods().price:1)));
 function applyCustom(){
   for(let r=0;r<RARS.length;r++)RIDX[r]=RIDX[r].filter(id=>id<N_CARDS);
