@@ -1,11 +1,11 @@
 (function(){
 const $=s=>document.querySelector(s),fmt=n=>Math.round(Number(n)||0).toLocaleString();
-let client=null,user=null,data=null,running=false,runStats={opened:0,profit:0},history=[];
+let client=null,user=null,data=null,running=false,runStats={opened:0,cards:0,profit:0},history=[];
 const config=window.SUPABASE_CONFIG;
 function emailOf(n){return n.trim().toLowerCase().replace(/ /g,'_')+'@crimsonvault.game'}
 function wait(ms){return new Promise(r=>setTimeout(r,ms))}
 function say(s){$('#status').textContent=s}
-function updateStats(){$('#coins').textContent=fmt(data?.coins);$('#opened').textContent=fmt(runStats.opened);$('#profit').textContent=(runStats.profit>=0?'+':'')+fmt(runStats.profit);$('#profit').style.color=runStats.profit>=0?'#72d89a':'#ff8293'}
+function updateStats(){$('#coins').textContent=fmt(data?.coins);$('#opened').textContent=fmt(runStats.opened);$('#cardsOpened').textContent=fmt(runStats.cards);$('#profit').textContent=(runStats.profit>=0?'+':'')+fmt(runStats.profit);$('#profit').style.color=runStats.profit>=0?'#72d89a':'#ff8293'}
 function cardValue(id){return sellValue(id)}
 function feedCard(id,value,sold){const ri=cardRar(id),r=RARS[ri],el=document.createElement('div');el.className='pull';el.innerHTML='<div class="orb" style="--rar:'+r.c+'">✦</div><div><strong></strong><small></small></div><div class="value"></div>';el.querySelector('strong').textContent=cardName(id);el.querySelector('small').textContent=r.k+' · #'+(id+1);el.querySelector('.value').textContent=(sold?'+':'Est. ')+fmt(value)+(sold?' coins':' value');$('#feed').prepend(el)}
 async function connect(name,pw){const {data:auth,error}=await client.auth.signInWithPassword({email:emailOf(name),password:pw});if(error)throw new Error('Wrong username or password.');user=auth.user;
@@ -21,37 +21,40 @@ async function connect(name,pw){const {data:auth,error}=await client.auth.signIn
  if(events?.value&&typeof events.value==='object'){window.EVS=events.value}
  $('#accountName').textContent=profile.name;$('#loginPanel').hidden=true;$('#botPanel').hidden=false;refreshPacks();updateStats();
 }
-function refreshPacks(){const sel=$('#packType');sel.innerHTML='';Object.keys(PACKS).forEach(t=>{if((data.packs?.[t]||0)>0){const o=document.createElement('option');o.value=t;o.textContent=t+' · '+data.packs[t]+' owned';sel.append(o)}});if(!sel.options.length){const o=document.createElement('option');o.textContent='No packs owned';o.value='';sel.append(o);$('#start').disabled=true}else $('#start').disabled=false}
+function refreshPacks(){const sel=$('#packType'),old=sel.value;sel.innerHTML='';Object.keys(PACKS).forEach(t=>{const o=document.createElement('option');o.value=t;o.textContent=t+' · '+fmt(data.packs?.[t]||0)+' owned · '+fmt(packPrice(t))+' coins';sel.append(o)});if(old&&PACKS[old])sel.value=old;$('#start').disabled=!sel.value}
 async function saveAccount(){const {error}=await client.from('player_data').upsert({id:user.id,data,updated_at:new Date().toISOString()});if(error)throw error;
  const all={};for(const [id,count] of Object.entries(data.inv||{}))all[id]=count;for(const [id,count] of Object.entries(data.printed||{}))all[id]=(all[id]||0)+count;
  let val=0,best=-1,bid=0;for(const [id0,count] of Object.entries(all)){const id=+id0,ri=cardRar(id);val+=RARS[ri].sell*count;if(ri>best||(ri===best&&id<bid)){best=ri;bid=id}}
  const {error:se}=await client.from('profiles').update({val,uniq:Object.keys(all).length,opened:data.opened||0,best,bid,updated_at:new Date().toISOString()}).eq('id',user.id);if(se)throw se;
 }
-async function run(){if(running)return;const type=$('#packType').value,count=Math.max(1,Math.min(100,Number($('#quantity').value)||1)),delay=Number($('#speed').value),mode=document.querySelector('input[name="mode"]:checked').value;
- if(!type||!(data.packs?.[type]>0)){say('You do not own that pack.');return}
- running=true;$('#start').disabled=true;$('#stop').disabled=false;runStats={opened:0,profit:0};updateStats();$('#feed').innerHTML='';
- const goal=Math.min(count,data.packs[type]);say('Bot started. Opening '+goal+' '+type+' packs…');
+async function run(){if(running)return;const type=$('#packType').value,limit=$('#quantity').value==='all'?Infinity:Number($('#quantity').value),delay=Number($('#speed').value),autoBuy=$('#autoBuy').checked,autoSell=$('#autoSell').checked;
+ if(!type||!PACKS[type]){say('Choose a pack type first.');return}
+ const price=packPrice(type),owned=data.packs?.[type]||0;
+ if(owned<1&&(!autoBuy||data.coins<price)){say('You do not have this pack or enough Vault Coins to buy one.');return}
+ running=true;$('#start').disabled=true;$('#stop').disabled=false;runStats={opened:0,cards:0,profit:0};updateStats();$('#feed').innerHTML='';
+ say('Bot started. Opening every '+type+' pack you can afford…');
  try{
-  for(let p=0;p<goal&&running;p++){
-   if(!(data.packs[type]>0))break;
-   addPack(type,-1);data.opened=(data.opened||0)+1;
+  while(running&&runStats.opened<limit){
+   const hasOwned=(data.packs?.[type]||0)>0;
+   if(!hasOwned){if(!autoBuy||data.coins<price)break;data.coins-=price}
+   else addPack(type,-1);
+   data.opened=(data.opened||0)+1;
    const pulls=[];for(let j=0;j<PACK_SIZE;j++)pulls.push(rollCard(type,data.luck||0));
    let earned=0,packValue=0;
    for(const id of pulls){const value=cardValue(id);packValue+=value;data.stats=data.stats||{best:0};data.stats.best=Math.max(data.stats.best||0,cardRar(id));
-    if(mode==='sell'){data.coins=(data.coins||0)+value;data.sold=(data.sold||0)+1;earned+=value}
+    if(autoSell){data.coins=(data.coins||0)+value;data.sold=(data.sold||0)+1;earned+=value}
     else addCard(id,1);
-    feedCard(id,value,mode==='sell');
+    feedCard(id,value,autoSell);
    }
-   runStats.opened++;runStats.profit+=packValue-packPrice(type);updateStats();
-   $('#progressBar').style.width=(runStats.opened/goal*100)+'%';
-   say('Pack '+runStats.opened+' of '+goal+' opened · '+(mode==='sell'?'+'+fmt(earned)+' Vault Coins':'Cards added to inventory'));
-   await saveAccount();
-   refreshPacks();
-   if(p+1<goal&&running)await wait(delay);
+   runStats.opened++;runStats.cards+=PACK_SIZE;runStats.profit+=packValue-price;updateStats();
+   $('#progressBar').style.width=Number.isFinite(limit)?(runStats.opened/limit*100)+'%':'100%';
+   say('Opened '+fmt(runStats.opened)+' packs · '+fmt(runStats.cards)+' cards · '+(autoSell?'+'+fmt(earned)+' Vault Coins earned':'cards saved to inventory'));
+   await saveAccount();refreshPacks();
+   if(running&&runStats.opened<limit)await wait(delay);
   }
-  say(running?'Run complete. Your account has been updated.':'Bot stopped. Completed packs were saved.');
+  say(running?'All done — no more '+type+' packs are affordable. Your progress is saved.':'Bot stopped. Completed packs were saved.');
  }catch(e){say('Stopped: '+(e.message||'Could not save your account.'));console.error(e)}
- finally{running=false;$('#start').disabled=!$('#packType').value||!(data.packs?.[$('#packType').value]>0);$('#stop').disabled=true;updateStats();refreshPacks()}
+ finally{running=false;$('#start').disabled=false;$('#stop').disabled=true;updateStats();refreshPacks()}
 }
 async function boot(){if(!config?.url||!config?.anonKey){$('#loginError').textContent='Supabase configuration is missing.';return}
  const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm');client=createClient(config.url,config.anonKey);
