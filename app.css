@@ -146,3 +146,29 @@ table.pl{width:100%;border-collapse:collapse;font-size:13px}table.pl th,table.pl
   main{padding:0;max-width:none}.sheet{display:flex!important;justify-content:center}.card{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important}}
+
+
+/* Responsive layout repair: prevent the header and page grids from compressing. */
+html,body{width:100%;max-width:100%;margin:0}
+.top{width:100%;min-width:0;flex-wrap:wrap;row-gap:10px}
+.top>.logo{flex:0 0 auto}
+.top nav{display:flex;flex:1 1 620px;min-width:0;flex-wrap:wrap;align-items:center}
+.top nav button{flex:0 0 auto;white-space:nowrap}
+.top .who{flex:0 0 auto;margin-left:auto}
+#app{width:100%;min-width:0}
+#view{width:100%;min-width:0}
+main{width:min(100%,1320px);max-width:1320px;margin-inline:auto;padding-inline:clamp(12px,2.2vw,28px)}
+.shop{grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr))}
+.cards{grid-template-columns:repeat(auto-fill,minmax(min(170px,100%),1fr))}
+@media(min-width:761px) and (max-width:1100px){
+  .top nav{order:3;flex:1 0 100%;justify-content:center}
+  .top .who{margin-left:auto}
+  main{padding-inline:20px}
+}
+@media(max-width:760px){
+  .top{flex-wrap:wrap}
+  .top nav{flex:1 0 100%}
+  main{padding-inline:2px}
+  .shop{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
