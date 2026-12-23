@@ -579,3 +579,39 @@ html body header.top > nav#nav > button > span {
     text-align: center !important;
   }
 }
+
+
+/* FINAL BALANCE VISIBILITY FIX: keep the currency amount beside its icon. */
+@media (min-width: 761px) {
+  html body header.top > .who {
+    width: 96px !important;
+    min-width: 0 !important;
+    max-width: 96px !important;
+    overflow: visible !important;
+  }
+  html body header.top > .who > .coins {
+    display: inline-flex !important;
+    width: max-content !important;
+    min-width: max-content !important;
+    max-width: none !important;
+    flex: none !important;
+    overflow: visible !important;
+    white-space: nowrap !important;
+  }
+  html body header.top > .who > .coins > #coinBox {
+    display: inline-block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    position: static !important;
+    width: max-content !important;
+    min-width: max-content !important;
+    max-width: none !important;
+    height: auto !important;
+    overflow: visible !important;
+    clip: auto !important;
+    clip-path: none !important;
+    text-indent: 0 !important;
+    white-space: nowrap !important;
+    font-size: 11px !important;
+  }
+}
