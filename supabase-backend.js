@@ -23,7 +23,7 @@
     if(!v)return;
     if(key==='events'){EVS=v.active?v:{active:{},banner:''};evTick()}
     else if(key==='custom'){CUS.cards=v.cards||[];CUS.packs=v.packs||{};CUS.set=Object.assign({luck:0,sellMult:1,priceMult:1,dailyMult:1},v.set||{});applyCustom();if(ME&&(view==='packs'||view==='inv'))render()}
-    else if(key==='drops')applyDrops(v,false)}
+    else if(key==='drops')applyDrops(v,false);else if(key==='announcement'){window.CV_ANNOUNCEMENT=v;const bar=document.getElementById('banner');if(bar){bar.hidden=!v.active||!v.message;bar.querySelector('span').textContent=v.message||'';bar.dataset.type=v.type||'info'}}}
   async function loadConfig(){const {data}=await CL.from('config').select('key,value');const m={};(data||[]).forEach(r=>m[r.key]=r.value);return m}
   /* ---- admin inbox: player-management actions land here and are applied by the player's own client ---- */
   function applyMsg(m){const d=D();
@@ -86,10 +86,10 @@
     ME={key:uid,rec:{name,data}};
     if(!row||isNew){data.drops=Object.assign({},cfg.drops||{}); /* new players do not get old drops */
       await CL.from('player_data').upsert({id:uid,data});await pushScore()}
-    applyConfig('events',cfg.events);applyConfig('custom',cfg.custom);
+    applyConfig('events',cfg.events);applyConfig('custom',cfg.custom);applyConfig('announcement',cfg.announcement||{active:false,message:''});
     cfgSeen=cfg;if(row&&!isNew)applyDrops(cfg.drops,false);
     subscribe();await drainInbox().catch(()=>{});
-    clearInterval(poll);poll=setInterval(async()=>{try{const ban=await readActiveBan();if(ban){showBanScreen(ban);return}const c=await loadConfig();for(const k of ['events','custom','drops'])if(JSON.stringify(c[k])!==JSON.stringify(cfgSeen[k]))applyConfig(k,c[k]);cfgSeen=c;await drainInbox()}catch(e){}},15000)}
+    clearInterval(poll);poll=setInterval(async()=>{try{const ban=await readActiveBan();if(ban){showBanScreen(ban);return}const c=await loadConfig();for(const k of ['events','custom','drops','announcement'])if(JSON.stringify(c[k])!==JSON.stringify(cfgSeen[k]))applyConfig(k,c[k]);cfgSeen=c;await drainInbox()}catch(e){}},15000)}
   function subscribe(){unsub();
     chan=CL.channel('cv-'+uid)
       .on('postgres_changes',{event:'*',schema:'public',table:'config'},p=>{const r=p.new;if(r&&r.key){cfgSeen[r.key]=r.value;applyConfig(r.key,r.value)}})
