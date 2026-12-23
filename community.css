@@ -53,3 +53,41 @@
 @media(max-width:760px){.market-wallet{flex-wrap:wrap}.market-wallet small{width:100%;margin:0}.market-form-row{grid-template-columns:1fr}.market-item{gap:10px;padding:9px}.market-item-card{width:78px}.market-trade{align-items:flex-start;flex-direction:column}.market-trade-actions{width:100%}.market-trade-actions button{flex:1}}
 
 .marketplace-tabs .btn{min-width:120px}.marketplace-tabs .btn.gold{border-color:#d59a32}.community-feed[hidden],#marketPanel[hidden]{display:none!important}
+
+
+/* FINAL SITE-WIDE LAYOUT OVERRIDE — loaded after every other stylesheet. */
+#app{display:block;width:100%;max-width:100%;min-width:0}
+#view{display:block;width:100%;max-width:1400px;min-width:0;margin:0 auto;padding:clamp(16px,2.4vw,32px) clamp(14px,2.4vw,34px) 40px}
+#view>*{min-width:0;max-width:100%}
+.top{display:grid!important;grid-template-columns:max-content minmax(0,1fr) max-content;align-items:center;gap:12px 22px;width:100%;padding:13px clamp(12px,2vw,28px);min-width:0}
+.top>.logo{min-width:max-content}
+.top>#nav{position:static;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px;min-width:0;width:100%;padding:0;background:transparent;border:0}
+.top>#nav button{flex:0 1 auto;min-width:max-content;padding:9px clamp(7px,1vw,13px);white-space:nowrap}
+.top>.who{min-width:max-content;margin-left:0}
+#view .hero{min-width:0;width:100%}
+#view .shop{grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));width:100%}
+#view .cards{grid-template-columns:repeat(auto-fill,minmax(min(170px,100%),1fr));width:100%}
+#view .duo{grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+#view .week{grid-template-columns:repeat(auto-fit,minmax(105px,1fr))}
+#view .achs{grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr))}
+#view .evgrid{grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr))}
+#view .cmds{grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr))}
+#view .marketplace-hub{grid-template-columns:repeat(3,minmax(0,1fr))}
+#view .panel,#view .community-post,#view .market-item,#view .market-trade{min-width:0}
+@media(max-width:1050px){
+ .top{grid-template-columns:minmax(0,1fr) max-content}
+ .top>#nav{grid-column:1/-1;grid-row:2;justify-content:flex-start}
+ .top>.who{grid-column:2;grid-row:1}
+ #view .duo{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:760px){
+ #view{padding:16px 0 28px}
+ .top{display:flex!important;flex-wrap:wrap;gap:8px;padding:9px 10px}
+ .top>.logo{flex:1 1 auto;min-width:0}
+ .top>.who{flex:0 0 auto;margin-left:auto}
+ .top>#nav{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:25;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-column:auto;grid-row:auto;gap:1px;justify-content:stretch;width:100%;padding:5px max(5px,env(safe-area-inset-left,0px)) calc(5px + env(safe-area-inset-bottom,0px));background:#0a0507f5;border-top:1px solid var(--line2)}
+ .top>#nav button{min-width:0;min-height:52px;padding:5px 1px;white-space:normal;font-size:9px;flex-direction:column}
+ #view .shop,#view .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #view .duo{grid-template-columns:minmax(0,1fr)}
+ #view .marketplace-hub{grid-template-columns:minmax(0,1fr)}
+}
