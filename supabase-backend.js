@@ -93,6 +93,17 @@
     async bumpDrop(k){const {error}=await CL.rpc('bump_drop',{k});if(error)toast('Could not send: '+error.message,'alert-circle-outline')},
     async listProfiles(col){const {data,error}=await CL.from('profiles').select('id,name,val,uniq,opened,best,bid').order(col,{ascending:false}).limit(100);if(error)throw error;return data||[]},
     async sendInbox(userId,msg){const {error}=await CL.rpc('admin_send_inbox',{target_user_id:userId,message:msg});return error?error.message:''},
+    async listMarketplace(){
+      const {data,error}=await CL.rpc('market_rpc',{p_action:'list'});
+      if(error)throw error;return data||{};
+    },
+    async marketAction(action,args={}){
+      const {data,error}=await CL.rpc('market_rpc',{
+        p_action:action,p_id:args.id??null,p_card:args.card??null,p_amount:args.amount??null,
+        p_hours:args.hours??null,p_other:args.other??null,p_want:args.want??null,p_accept:args.accept??null
+      });
+      if(error)throw error;return data||{};
+    },
     async listCommunity(){
       const {data:posts,error}=await CL.from('community_posts').select('id,user_id,card_id,caption,created_at').order('created_at',{ascending:false}).limit(40);
       if(error)throw error;
