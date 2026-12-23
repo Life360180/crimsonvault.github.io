@@ -615,3 +615,46 @@ html body header.top > nav#nav > button > span {
     font-size: 11px !important;
   }
 }
+
+
+/* FINAL HEADER WALLET FIX v2: put the balance inward, not beyond the right edge. */
+@media (min-width: 761px) {
+  html body header.top > .who {
+    grid-column: 3 !important;
+    width: 96px !important;
+    min-width: 0 !important;
+    max-width: 96px !important;
+    overflow: visible !important;
+  }
+  html body header.top > .who > .coins {
+    display: inline-flex !important;
+    flex-direction: row-reverse !important;
+    justify-content: flex-start !important;
+    align-items: center !important;
+    width: max-content !important;
+    min-width: max-content !important;
+    max-width: none !important;
+    flex: none !important;
+    overflow: visible !important;
+    white-space: nowrap !important;
+    gap: 5px !important;
+  }
+  html body header.top > .who > .coins > #coinBox {
+    display: inline-block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    position: static !important;
+    width: max-content !important;
+    min-width: max-content !important;
+    max-width: none !important;
+    height: auto !important;
+    overflow: visible !important;
+    clip: auto !important;
+    clip-path: none !important;
+    text-indent: 0 !important;
+    white-space: nowrap !important;
+    color: var(--gold) !important;
+    font-size: 11px !important;
+    line-height: 1.2 !important;
+  }
+}
