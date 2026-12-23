@@ -83,15 +83,15 @@ function aPlyOnline(el){
 }
 
 function aAdminInventory(el){
-  el.innerHTML='<p class="muted">Select a player, then open their inventory in a separate window.</p>';
+  el.innerHTML='<p class="muted">Choose a player and click View inventory to open a popup.</p>';
   SB.listProfiles('val').then(rows=>{
     el.innerHTML=`<div class="form"><div class="full"><label for="adminInvPlayer">Player account</label><select id="adminInvPlayer">${rows.map(r=>'<option value="'+r.id+'">'+esc(r.name)+'</option>').join('')}</select></div></div>
-    <button class="btn" id="adminInvOpen" type="button">Open selected player's inventory</button>`;
+    <button class="btn" id="adminInvOpen" type="button">View inventory</button>`;
     const open=()=>{
       const old=document.getElementById('cvAdminInvModal');if(old)old.remove();
       const modal=document.createElement('div');modal.id='cvAdminInvModal';
-      modal.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(4,5,12,.86);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:18px;';
-      modal.innerHTML=`<section style="width:min(920px,100%);max-height:90vh;overflow:auto;background:var(--panel,#17151b);border:1px solid rgba(255,255,255,.13);border-radius:18px;padding:20px;box-shadow:0 24px 90px #000b;">
+      modal.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(4,5,12,.58);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:18px;';
+      modal.innerHTML=`<section style="width:min(680px,calc(100% - 24px));max-height:78vh;overflow:auto;background:var(--panel,#17151b);border:1px solid rgba(255,255,255,.13);border-radius:18px;padding:20px;box-shadow:0 24px 90px #000b;">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:-20px;background:var(--panel,#17151b);padding:4px 0 14px;z-index:2;border-bottom:1px solid rgba(255,255,255,.1)">
           <div><h2 id="cvInvTitle" style="margin:0">Player inventory</h2><p class="muted tiny" style="margin:4px 0 0">Cards, printed cards, packs and account balance</p></div>
           <button class="btn ghost" id="cvInvClose" type="button" aria-label="Close inventory">✕ Close</button>
