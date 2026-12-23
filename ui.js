@@ -13,8 +13,8 @@ async function boot(){hydrate();showcase();
   if(ok){if(!window.CV_BAN_ACTIVE)showApp()}else{$('#auth').hidden=false;$('#app').hidden=true}}
 function showApp(){if(window.CV_BAN_ACTIVE)return;$('#auth').hidden=true;$('#app').hidden=false;$('#av').textContent=ME.rec.name[0];document.querySelector('#nav [data-v="admin"]').hidden=SB_ON&&!IS_ADMIN;go('packs')}
 window.CV_SHOW_APP=showApp;
-function go(v){if(window.CV_BAN_ACTIVE)return;view=v;const nv={print:'inv',sheet:'inv',forge:'market',ach:'ranks'}[v]||v;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===nv));window.scrollTo(0,0);render()}
-function render(){coinBar();if(SB_ON&&view==='admin'&&!IS_ADMIN)view='packs';({packs:vPacks,daily:vRewards,market:vMarket,forge:vForge,ranks:vRanks,ach:vAch,inv:vInv,print:vPrint,sheet:vSheet,admin:vAdmin,community:vCommunity})[view]()}
+function go(v){if(window.CV_BAN_ACTIVE)return;if(SB_ON&&v==='admin'&&!IS_ADMIN){view='packs';render();return}view=v;const nv={print:'inv',sheet:'inv',forge:'market',ach:'ranks'}[v]||v;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===nv));window.scrollTo(0,0);render()}
+function render(){coinBar();if(SB_ON&&view==='admin'&&!IS_ADMIN){view='packs';sessionStorageSet('cv.admin','0');}({packs:vPacks,daily:vRewards,market:vMarket,forge:vForge,ranks:vRanks,ach:vAch,inv:vInv,print:vPrint,sheet:vSheet,admin:vAdmin,community:vCommunity})[view]()}
 /* card tilt and holo glare follow the pointer */
 document.addEventListener('pointermove',e=>{const c=e.target.closest&&e.target.closest('.cards .card, .ashow .card');if(!c)return;
   const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
