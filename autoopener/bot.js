@@ -37,7 +37,7 @@ async function run(){if(running)return;const type=$('#packType').value,count=Mat
    addPack(type,-1);data.opened=(data.opened||0)+1;
    const pulls=[];for(let j=0;j<PACK_SIZE;j++)pulls.push(rollCard(type,data.luck||0));
    let earned=0,packValue=0;
-   for(const id of pulls){const value=cardValue(id);packValue+=value;noteCard(id);
+   for(const id of pulls){const value=cardValue(id);packValue+=value;data.stats=data.stats||{best:0};data.stats.best=Math.max(data.stats.best||0,cardRar(id));
     if(mode==='sell'){data.coins=(data.coins||0)+value;data.sold=(data.sold||0)+1;earned+=value}
     else addCard(id,1);
     feedCard(id,mode==='sell'?value:0,0);
