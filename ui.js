@@ -13,7 +13,7 @@ async function boot(){hydrate();showcase();
   if(ok)showApp();else{$('#auth').hidden=false;$('#app').hidden=true}}
 function showApp(){$('#auth').hidden=true;$('#app').hidden=false;$('#av').textContent=ME.rec.name[0];document.querySelector('#nav [data-v="admin"]').hidden=SB_ON&&!IS_ADMIN;go('packs')}
 function go(v){view=v;const nv={print:'inv',sheet:'inv',forge:'market',ach:'ranks'}[v]||v;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===nv));window.scrollTo(0,0);render()}
-function render(){coinBar();if(SB_ON&&view==='admin'&&!IS_ADMIN)view='packs';({packs:vPacks,daily:vRewards,market:vMarket,forge:vForge,ranks:vRanks,ach:vAch,inv:vInv,print:vPrint,sheet:vSheet,admin:vAdmin})[view]()}
+function render(){coinBar();if(SB_ON&&view==='admin'&&!IS_ADMIN)view='packs';({packs:vPacks,daily:vRewards,market:vMarket,forge:vForge,ranks:vRanks,ach:vAch,inv:vInv,print:vPrint,sheet:vSheet,admin:vAdmin,community:vCommunity})[view]()}
 /* card tilt and holo glare follow the pointer */
 document.addEventListener('pointermove',e=>{const c=e.target.closest&&e.target.closest('.cards .card, .ashow .card');if(!c)return;
   const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
