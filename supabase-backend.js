@@ -97,10 +97,25 @@
       .subscribe()}
   function unsub(){if(chan){try{CL.removeChannel(chan)}catch(e){}chan=null}}
   async function pushScore(){const s=scoreOf(D());await CL.from('profiles').update({val:s.val,uniq:s.uniq,opened:s.opened,best:s.best,bid:s.bid,updated_at:new Date().toISOString()}).eq('id',uid)}
-  async function flush(){clearTimeout(saveT);if(!dirty||!ME||!uid)return;dirty=false;
-    try{await CL.from('player_data').upsert({id:uid,data:D(),updated_at:new Date().toISOString()});await pushScore()}catch(e){dirty=true}}
+  async function flush(){
+    clearTimeout(saveT);
+    if(!dirty||!ME||!uid)return;
+    if(saving){try{await saving}catch(e){}if(dirty&&uid)return flush();return}
+    const saveUid=uid,snapshot=JSON.parse(JSON.stringify(D()));
+    dirty=false;
+    saving=(async()=>{
+      const {error}=await CL.from('player_data').upsert({id:saveUid,data:snapshot,updated_at:new Date().toISOString()});
+      if(error)throw error;
+      const s=scoreOf(snapshot);
+      const {error:scoreError}=await CL.from('profiles').update({val:s.val,uniq:s.uniq,opened:s.opened,best:s.best,bid:s.bid,updated_at:new Date().toISOString()}).eq('id',saveUid);
+      if(scoreError)throw scoreError;
+    })();
+    try{await saving}catch(e){dirty=true;console.error('Crimson Vault save failed:',e)}
+    finally{saving=null}
+    if(dirty&&uid===saveUid)return flush();
+  }
   /* ---- globals used by core.js and ui.js ---- */
-  window.sbQueueSave=()=>{dirty=true;clearTimeout(saveT);saveT=setTimeout(flush,1200)};
+  window.sbQueueSave=()=>{dirty=true;clearTimeout(saveT);flush()};
   window.sbFlush=flush;
   window.sbLeave=()=>{unsub();clearInterval(poll);clearTimeout(saveT);dirty=false;uid=null;CL.auth.signOut().catch(()=>{})};
   window.sbSignup=async(name,pw)=>{const key=name.trim().toLowerCase();
