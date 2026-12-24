@@ -1,13 +1,15 @@
 /* Admin panel: commands, players, settings, custom cards, custom packs. */
+const CV_OWNER_ID='80167ad1-0d8e-4cc2-83c5-e77855951e22';
+const cvIsOwner=()=>window.CV_IS_OWNER===true||ME?.key===CV_OWNER_ID;
 const clean=s=>String(s==null?'':s).replace(/[<>&"'`\\]/g,'').trim();
 function iconPicker(id,val){return `<div class="picker" id="${id}" data-v="${IC[val]?val:'star-circle'}">${ICON_PICK.map(n=>`<button type="button" data-n="${n}" class="${n===(IC[val]?val:'star-circle')?'on':''}" title="${n}">${ic(n)}</button>`).join('')}</div>`}
 function wirePicker(id){const p=$('#'+id);p.onclick=e=>{const b=e.target.closest('button');if(!b)return;p.dataset.v=b.dataset.n;p.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))}}
 let admTab='cmd',cmdQ='',cmdShown=120,editCard=-1;
 function vAdmin(){
-  if(admTab==='owner'&&!window.CV_IS_OWNER){admTab='cmd';}
+  if(admTab==='owner'&&!cvIsOwner()){admTab='cmd';}
   if(SB_ON?!IS_ADMIN:sessionStorageGet('cv.admin')!=='1'){sessionStorageSet('cv.admin','0');go('packs');return}
   $('#view').onclick=null;
-  const tabs=[['cmd','Commands','console-line'],['ply','Players','account-group'],['inv','Inventory','cards-playing'],['set','Settings','tune-variant'],['cc','Custom cards','cards-playing'],['cp','Custom packs','package-variant'],['ev','Events','lightning-bolt'],['tools','Server tools','shield-star'],['logs','Admin logs','clipboard-text-clock'],...(window.CV_IS_OWNER?[['owner','Owner tools','crown']]:[])];
+  const tabs=[['cmd','Commands','console-line'],['ply','Players','account-group'],['inv','Inventory','cards-playing'],['set','Settings','tune-variant'],['cc','Custom cards','cards-playing'],['cp','Custom packs','package-variant'],['ev','Events','lightning-bolt'],['tools','Server tools','shield-star'],['logs','Admin logs','clipboard-text-clock'],...(cvIsOwner()?[['owner','Owner tools','crown']]:[])];
   $('#view').innerHTML=`${sec('Admin panel','Applies to your account')}<button class="btn ghost sm" id="lock" type="button" style="margin-bottom:14px">${ic('lock')}Lock panel</button>
   <div class="tabs2 wide" id="at">${tabs.map(t=>`<button data-t="${t[0]}" type="button" class="${admTab===t[0]?'on':''}">${ic(t[2])}${t[1]}</button>`).join('')}</div><div id="ab" style="margin-top:18px"></div>`;
   $('#at').onclick=e=>{const b=e.target.closest('button');if(b){if(SB_ON&&IS_ADMIN)SB.logAdminAction('Opened admin section',b.dataset.t,{}).catch(()=>{});admTab=b.dataset.t;vAdmin()}};
@@ -264,7 +266,7 @@ function aAuditLogs(el){
 
 /* ---- owner-only tools ---- */
 function aOwnerTools(el){
-  if(!window.CV_IS_OWNER){admTab='cmd';return vAdmin()}
+  if(!cvIsOwner()){admTab='cmd';return vAdmin()}
   el.innerHTML='<div class="bar" style="justify-content:space-between;align-items:center"><div><h3 style="margin:0">Owner control center</h3><p class="muted tiny" style="margin:4px 0 0">Private overview for the Life360 owner account.</p></div><button class="btn ghost sm" id="ownerRefresh" type="button">Refresh</button></div><div class="stats" style="margin:14px 0"><div class="stat"><div><b id="ownerAdminCount">—</b><span>Administrators</span></div></div><div class="stat"><div><b id="ownerPlayerCount">—</b><span>Matching players</span></div></div></div><h3 style="margin:22px 0 10px">Administrator roster</h3><div id="ownerAdmins" class="log">Loading administrators…</div><h3 style="margin:22px 0 10px">Player lookup</h3><div class="bar"><input id="ownerSearch" style="flex:1;min-width:180px" maxlength="40" placeholder="Search username"><button class="btn" id="ownerFind" type="button">Search</button></div><div id="ownerResults" class="log" style="margin-top:10px">Search for a player.</div><div class="log" id="ownerLog" style="margin-top:12px">Owner tools ready.</div>';
   const q=s=>el.querySelector(s),admins=q('#ownerAdmins'),results=q('#ownerResults');
   async function loadAdmins(){
