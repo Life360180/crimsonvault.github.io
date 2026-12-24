@@ -152,7 +152,6 @@
     async logAdminAction(action,target=null,details={}){await audit(action,target,details);},
     async ownerListAdmins(){const {data,error}=await CL.rpc('owner_list_admins');if(error)throw error;return data||[];},
     async ownerSearchPlayers(query){const {data,error}=await CL.rpc('owner_search_players',{p_query:query||''});if(error)throw error;return data||[];},
-    async ownerSetAdmin(target,enabled){const {error}=await CL.rpc('owner_set_admin',{p_target:target,p_enabled:!!enabled});if(error)throw error;return true;},
     async pushConfig(key,value){const {error}=await CL.from('config').upsert({key,value,updated_at:new Date().toISOString()});if(error)throw error;await audit('Updated global configuration',key,{config:key});return true},
     async bumpDrop(k){const {error}=await CL.rpc('bump_drop',{k});if(error)throw error;await audit('Sent global reward drop',k,{reward:k});return true},
     async listAudit(limit=150){if(!IS_ADMIN)throw new Error('Admin access required.');const {data,error}=await CL.rpc('admin_list_audit',{p_limit:limit});if(error)throw error;return data||[]},
