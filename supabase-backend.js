@@ -85,6 +85,7 @@
     const cfg=await loadConfig();
     let data=row&&row.data?row.data:newData();ensure(data);
     ME={key:uid,rec:{name,data}};
+    window.CV_IS_OWNER=uid==='80167ad1-0d8e-4cc2-83c5-e77855951e22';
     if(!row||isNew){data.drops=Object.assign({},cfg.drops||{}); /* new players do not get old drops */
       await CL.from('player_data').upsert({id:uid,data});await pushScore()}
     applyConfig('events',cfg.events);applyConfig('custom',cfg.custom);applyConfig('announcement',cfg.announcement||{active:false,message:''});
@@ -119,7 +120,7 @@
   /* ---- globals used by core.js and ui.js ---- */
   window.sbQueueSave=()=>{dirty=true;clearTimeout(saveT);flush()};
   window.sbFlush=flush;
-  window.sbLeave=()=>{unsub();clearInterval(poll);clearTimeout(saveT);dirty=false;uid=null;CL.auth.signOut().catch(()=>{})};
+  window.sbLeave=()=>{unsub();clearInterval(poll);clearTimeout(saveT);dirty=false;uid=null;window.CV_IS_OWNER=false;CL.auth.signOut().catch(()=>{})};
   window.sbSignup=async(name,pw)=>{const key=name.trim().toLowerCase();
     if(!NAME_RE.test(key))return 'Use 2-20 letters, numbers or underscores.';
     if(pw.length<6)return 'Password must be at least 6 characters.';
