@@ -74,6 +74,7 @@
   /* ---- session ---- */
   async function enter(name,isNew){
     currentName=name;
+    window.CV_IS_OWNER=uid==='80167ad1-0d8e-4cc2-83c5-e77855951e22';
     const activeBan=await readActiveBan();
     if(activeBan){showBanScreen(activeBan);return false;}
     window.CV_BAN_ACTIVE=false;
