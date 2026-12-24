@@ -4,14 +4,15 @@ function iconPicker(id,val){return `<div class="picker" id="${id}" data-v="${IC[
 function wirePicker(id){const p=$('#'+id);p.onclick=e=>{const b=e.target.closest('button');if(!b)return;p.dataset.v=b.dataset.n;p.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))}}
 let admTab='cmd',cmdQ='',cmdShown=120,editCard=-1;
 function vAdmin(){
+  if(admTab==='owner'&&!window.CV_IS_OWNER){admTab='cmd';}
   if(SB_ON?!IS_ADMIN:sessionStorageGet('cv.admin')!=='1'){sessionStorageSet('cv.admin','0');go('packs');return}
   $('#view').onclick=null;
-  const tabs=[['cmd','Commands','console-line'],['ply','Players','account-group'],['inv','Inventory','cards-playing'],['set','Settings','tune-variant'],['cc','Custom cards','cards-playing'],['cp','Custom packs','package-variant'],['ev','Events','lightning-bolt'],['tools','Server tools','shield-star'],['logs','Admin logs','clipboard-text-clock']];
+  const tabs=[['cmd','Commands','console-line'],['ply','Players','account-group'],['inv','Inventory','cards-playing'],['set','Settings','tune-variant'],['cc','Custom cards','cards-playing'],['cp','Custom packs','package-variant'],['ev','Events','lightning-bolt'],['tools','Server tools','shield-star'],['logs','Admin logs','clipboard-text-clock'],...(window.CV_IS_OWNER?[['owner','Owner tools','crown']]:[])];
   $('#view').innerHTML=`${sec('Admin panel','Applies to your account')}<button class="btn ghost sm" id="lock" type="button" style="margin-bottom:14px">${ic('lock')}Lock panel</button>
   <div class="tabs2 wide" id="at">${tabs.map(t=>`<button data-t="${t[0]}" type="button" class="${admTab===t[0]?'on':''}">${ic(t[2])}${t[1]}</button>`).join('')}</div><div id="ab" style="margin-top:18px"></div>`;
   $('#at').onclick=e=>{const b=e.target.closest('button');if(b){if(SB_ON&&IS_ADMIN)SB.logAdminAction('Opened admin section',b.dataset.t,{}).catch(()=>{});admTab=b.dataset.t;vAdmin()}};
   $('#lock').onclick=()=>{if(SB_ON&&IS_ADMIN)SB.logAdminAction('Locked admin panel').catch(()=>{});sessionStorageSet('cv.admin','0');go('packs')};
-  ({cmd:aCmd,ply:aPly,inv:aAdminInventory,set:aSet,cc:aCards,cp:aPacks,ev:aEvents,tools:aServerTools,logs:aAuditLogs})[admTab]($('#ab'))}
+  ({cmd:aCmd,ply:aPly,inv:aAdminInventory,set:aSet,cc:aCards,cp:aPacks,ev:aEvents,tools:aServerTools,logs:aAuditLogs,owner:aOwnerTools})[admTab]($('#ab'))}
 /* ---- commands ---- */
 function aCmd(el){
   el.innerHTML=`<p class="muted">${fmt(CMDS.length)} commands. They apply to your own account.</p>
@@ -259,4 +260,23 @@ function aAuditLogs(el){
     finally{refresh.disabled=false}
   };
   refresh.onclick=load;search.oninput=render;load();
+}
+
+/* ---- owner-only tools ---- */
+function aOwnerTools(el){
+  if(!window.CV_IS_OWNER){admTab='cmd';return vAdmin()}
+  el.innerHTML='<div class="bar" style="justify-content:space-between;align-items:center"><div><h3 style="margin:0">Owner control center</h3><p class="muted tiny" style="margin:4px 0 0">Private overview for the Life360 owner account.</p></div><button class="btn ghost sm" id="ownerRefresh" type="button">Refresh</button></div><div class="stats" style="margin:14px 0"><div class="stat"><div><b id="ownerAdminCount">—</b><span>Administrators</span></div></div><div class="stat"><div><b id="ownerPlayerCount">—</b><span>Matching players</span></div></div></div><h3 style="margin:22px 0 10px">Administrator roster</h3><div id="ownerAdmins" class="log">Loading administrators…</div><h3 style="margin:22px 0 10px">Player lookup</h3><div class="bar"><input id="ownerSearch" style="flex:1;min-width:180px" maxlength="40" placeholder="Search username"><button class="btn" id="ownerFind" type="button">Search</button></div><div id="ownerResults" class="log" style="margin-top:10px">Search for a player.</div><div class="log" id="ownerLog" style="margin-top:12px">Owner tools ready.</div>';
+  const q=s=>el.querySelector(s),admins=q('#ownerAdmins'),results=q('#ownerResults');
+  async function loadAdmins(){
+    try{const list=await SB.ownerListAdmins();q('#ownerAdminCount').textContent=fmt(list.length);admins.replaceChildren();list.forEach(p=>{const row=document.createElement('div');row.className='cmd';const name=document.createElement('b');name.textContent=p.name+(p.id==='80167ad1-0d8e-4cc2-83c5-e77855951e22'?' · OWNER':'');row.append(name);admins.append(row)});if(!list.length)admins.textContent='No administrators found.'}
+    catch(e){admins.textContent='Could not load administrators: '+(e.message||e)}
+  }
+  async function search(){
+    const term=q('#ownerSearch').value.trim();if(!term){results.textContent='Enter a username.';return}
+    q('#ownerFind').disabled=true;results.textContent='Searching…';
+    try{const list=await SB.ownerSearchPlayers(term);q('#ownerPlayerCount').textContent=fmt(list.length);results.replaceChildren();if(!list.length){results.textContent='No matching players.';return}list.forEach(p=>{const row=document.createElement('div');row.className='cmd';row.textContent=p.name;results.append(row)})}
+    catch(e){results.textContent='Search failed: '+(e.message||e)}
+    finally{q('#ownerFind').disabled=false}
+  }
+  q('#ownerFind').onclick=search;q('#ownerSearch').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();search()}};q('#ownerRefresh').onclick=loadAdmins;loadAdmins();
 }
